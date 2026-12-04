@@ -11,7 +11,7 @@
  * base_price/price_per_unit, category) und lassen sich je Quelle mit `map:` festlegen.
  * Keine externen Abhängigkeiten; nutzt die Theme-Variablen von Home Assistant. */
 (() => {
-const VERSION = "1.3.42";
+const VERSION = "1.3.43";
 const TAG = "smartdiscounts-card";
 // Reiter „Meine Liste“ (Abgleich mit der Liste, Sammeln, günstigster Einkauf) – vorerst ausgeschaltet
 const LIST_TAB = false;
@@ -472,7 +472,7 @@ const STYLE = `
   .wcard .wp { flex:1; min-width:0; } .wcard .wp .big { font-size:1.3rem; font-weight:700; font-variant-numeric:tabular-nums; }
   .wcard .wp s { color:var(--secondary-text-color); font-size:.8rem; margin-left:6px; } .wcard .wp .pct { color:var(--sd-ok); font-weight:700; font-size:.78rem; margin-left:6px; }
   .wcard .wp .trend { margin-left:6px; font-size:.72rem; font-weight:600; }
-  .wcard .wp .on { font-size:.86rem; overflow-wrap:anywhere; margin-bottom:2px; } .wcard .wmore { border-top:1px solid var(--sd-line); margin-top:8px; padding-top:2px; }
+  .wcard .wp .on { font-size:.86rem; overflow-wrap:anywhere; margin-bottom:2px; } .wcard .wmore { border-top:1px solid var(--sd-line); margin-top:8px; padding-top:2px; } .wcard .wmore .wm + .wm { border-top:1px solid var(--sd-line); padding-top:8px; } .wcard .wmore .wp .big { font-size:1.1rem; }
   .wcard .wp small { display:block; color:var(--secondary-text-color); font-size:.76rem; margin-top:3px; }
   .wcard .also { border-top:1px solid var(--sd-line); margin-top:8px; padding-top:6px; font-size:.76rem; color:var(--secondary-text-color); display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
   .wnone, .wlist { background:var(--sd-surface); border:1px solid var(--sd-line); border-radius:12px; }
@@ -1251,11 +1251,12 @@ class SmartDiscountsCard extends HTMLElement {
       h("div", { class: "wh" }, h("span", { class: "nm" }, this._watchName(x.term, name(x))), best.today ? h("span", { class: "wpill" }, t.today) : null, remove(x.term)),
       h("div", { class: "wm" }, thumb(best), priceBlock(best), this._slot(best)),
       also(others(list, best)),
-      // watch_all_offers: alle Treffer stehen gleich da, ohne Aufklappen
+      // watch_all_offers: alle Treffer stehen gleich da, ohne Aufklappen. Weitere Treffer sehen aus wie der erste
+      // (Bild, Name über dem Preis, Zähler) – die Zeilen aus „Alle Angebote“ sind für die schmale Karte zu breit.
       list.length > 1 ? h("div", { class: "wmore" }, c.watch_all_offers ? null : h("button", { type: "button", class: "wrm", "aria-expanded": String(more.has(x.term.name)),
         onclick: () => { if (more.has(x.term.name)) more.delete(x.term.name); else more.add(x.term.name); this._render(); } },
         more.has(x.term.name) ? t.wv_less : t.wv_more.replace("{n}", list.length - 1)),
-        c.watch_all_offers || more.has(x.term.name) ? h("div", { class: "lrows" }, list.filter((o) => o !== best).map(row)) : null) : null,
+        c.watch_all_offers || more.has(x.term.name) ? list.filter((o) => o !== best).map((o) => h("div", { class: "wm" }, thumb(o), priceBlock(o), this._slot(o))) : null) : null,
       // gilt jetzt etwas, und die Vorschau hat es demnächst auch: kurz dazu
       !soonCard && x.next.length ? h("div", { class: "also" }, h("span", {}, `📅 ${t.from} ${this._day(x.next[0].from)}:`), this._storeBadge(x.next[0]), this._money(x.next[0].full ?? x.next[0].price)) : null);
     const sec = (cls, label, n) => h("div", { class: "wsec" }, h("span", { class: `wdot ${cls}` }), label, h("small", {}, String(n)));
