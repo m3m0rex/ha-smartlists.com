@@ -1897,6 +1897,19 @@ class SmartDiscountsCard extends HTMLElement {
   }
 }
 
+// Der Editor schreibt nur, was vom Standard abweicht – sonst stehen in der YAML alle Optionen mit ihren Standardwerten.
+// Leere Angaben und Optionen, die es nicht mehr gibt, fallen weg; die Reihenfolge folgt den Abschnitten des Editors.
+const CONFIG_ORDER = ["type", "title", "show_title", "list", "stores", "entities", "preview_entities", "preview_start", "tabs", "default_tab", "label_shop", "label_all", "label_watch",
+  "show_tab_icons", "show_tab_counts", "show_app_hint", "shop_view", "shop_clear_done", "shop_card", "add_to", "mine_only", "all_view", "tile_flow", "group_by", "categories_open", "category_source",
+  "max_per_store", "show_images", "show_unit_price", "show_valid_until", "show_price_trend", "watch", "watch_view", "watch_all_offers", "watch_list", "notify", "notify_targets", "match", "use_bonus", "currency_symbol", "locked"];
+const CONFIG_GONE = ["compact", "show_list_tab", "notify_service"];
+function slimConfig(cfg) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const empty = (v) => v === "" || v === null || v === undefined || (Array.isArray(v) && !v.length);
+  const keys = Object.keys(cfg || {}).filter((k) => k === "type" || !(CONFIG_GONE.includes(k) || empty(cfg[k]) || (k in DEFAULTS && same(cfg[k], DEFAULTS[k]))));
+  const pos = (k) => { const i = CONFIG_ORDER.indexOf(k); return i < 0 ? CONFIG_ORDER.length : i; };
+  return Object.fromEntries(keys.sort((a, b) => pos(a) - pos(b)).map((k) => [k, cfg[k]]));
+}
 class SmartDiscountsCardEditor extends HTMLElement {
   setConfig(config) { this._config = { ...(config || {}) }; this._draw(); }
   set hass(hass) {
@@ -1954,7 +1967,7 @@ class SmartDiscountsCardEditor extends HTMLElement {
       watch: t.e_watch, watch_view: t.e_watch_view, watch_all_offers: t.e_watch_all, watch_list: t.e_watch_list, notify: t.e_notify,  currency_symbol: t.e_symbol };
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      this._form.addEventListener("value-changed", (e) => { this._config = e.detail.value;
+      this._form.addEventListener("value-changed", (e) => { this._config = slimConfig(e.detail.value);
         this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true })); });
       this._hint = h("p", { style: "color:var(--secondary-text-color);font-size:.85rem;margin:12px 0 0" });
       this._targets = h("div", {});
@@ -2068,5 +2081,5 @@ window.customCards.push({ type: TAG, name: "SmartDiscounts", description: "Super
 console.info(`%c SMARTDISCOUNTS-CARD %c ${VERSION} `, "background:#e39a1c;color:#111;font-weight:700", "background:#222;color:#fff");
 // Test-Hilfen (reine Funktionen)
 // … und für andere Karten (SmartLists zeigt damit den 🏷️-Hinweis in der Einkaufsliste)
-window.SmartDiscounts = { itemName, matches, num, unitPrice, bestBasket, rememberPrices, priceKeys, hintsFrom, offers: (hass, sources = "auto") => offersCached(hass, sources), dealsFor: dealsForCached };
+window.SmartDiscounts = { slimConfig, itemName, matches, num, unitPrice, bestBasket, rememberPrices, priceKeys, hintsFrom, offers: (hass, sources = "auto") => offersCached(hass, sources), dealsFor: dealsForCached };
 })();
