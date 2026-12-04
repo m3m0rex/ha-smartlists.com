@@ -1593,11 +1593,17 @@ class SmartDiscountsCard extends HTMLElement {
     // Gruppen: je Markt (Standard) oder je Kategorie – dann in der Reihenfolge der Einkaufs-Kategorien, sonst nach Namen
     const order = this._catMap && this._catOrder ? this._catOrder : [];
     const keys = byCat ? [...new Set(shown.map((o) => this._catOf(o)))].sort((a, b) => ((order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999)) || a.localeCompare(b)) : stores;
+    // Das zuletzt angetippte Angebot bleibt an seinem Platz (sonst springt es beim ersten ＋ nach vorn und in den Kasten
+    // „Auf deiner Liste“, und ein zweites ＋ trifft ein anderes Produkt); es rückt nach, sobald ein anderes angetippt wird.
+    const hold = this._hold, okey = (o) => `${o.store}|${o.name}`;
+    const firstKeys = new Set();
+    const firstOf = (o) => { const k = okey(o), v = hold && hold.key === k ? hold.first : onList(o); if (v) firstKeys.add(k); return v; };
+    this._firstKeys = firstKeys;
     const shelves = keys.map((s) => {
       const all = shown.filter((o) => (byCat ? this._catOf(o) === s : o.store === s));
       if (!all.length) return null;
       // Angebote für die eigene Liste zuerst
-      const sorted = [...all.filter(onList), ...all.filter((o) => !onList(o))];
+      const sorted = [...all.filter(firstOf), ...all.filter((o) => !firstOf(o))];
       const open = this._open.has(s) || !!q || !!this._cat;
       const lim = Math.min(20, Math.max(1, Number(c.max_per_store) || 10));  // höchstens 20 je Markt, der Rest hinter „alle →“
       const list = open ? sorted : sorted.slice(0, lim);
@@ -1618,8 +1624,9 @@ class SmartDiscountsCard extends HTMLElement {
     // Oben: was von diesen Angeboten schon auf der Liste steht (zum Einklappen) – im Regal bleibt es zusätzlich stehen
     const cnt = this._counts();
     const seen = new Set();
-    const mineNow = cnt.size && !q && !this._cat ? pool.filter((o) => cnt.get(this._key(o.name)) && !seen.has(`${o.store}|${o.name}`) && seen.add(`${o.store}|${o.name}`)) : [];
-    const mineSum = mineNow.reduce((a, o) => a + (o.full ?? o.price) * cnt.get(this._key(o.name)), 0);
+    const mineNow = cnt.size && !q && !this._cat ? pool.filter((o) => (hold && hold.key === okey(o) ? hold.boxed : cnt.get(this._key(o.name))) && !seen.has(okey(o)) && seen.add(okey(o))) : [];
+    this._boxKeys = seen;
+    const mineSum = mineNow.reduce((a, o) => a + (o.full ?? o.price) * (cnt.get(this._key(o.name)) || 0), 0);
     const mineBox = mineNow.length ? h("div", { class: "staged onlist" },
       h("button", { type: "button", class: "foldh", "aria-expanded": String(!this._mineShut), onclick: () => { this._mineShut = !this._mineShut; this._render(); } },
         h("b", {}, `🛒 ${t.on_yours} · ${mineNow.length}`), h("span", { class: "sp" }), h("small", {}, this._money(mineSum)), h("span", { class: "chev" }, this._mineShut ? "›" : "⌄")),
@@ -1772,7 +1779,13 @@ class SmartDiscountsCard extends HTMLElement {
   _same(o) { const key = this._key(o.name); return key ? (this._items || []).filter((i) => this._key(i.text) === key) : []; }
   _onListCount(o) { const k = this._key(o.name); return (k && this._counts().get(k)) || 0; }
   // ＋/− zählen sofort (in der Karte), geschrieben wird danach im Hintergrund; danach nur die Einträge neu holen
+  // merkt, wo das angetippte Angebot gerade steht (vorn im Regal? im Kasten „Auf deiner Liste“?) – dort bleibt es, bis ein anderes angetippt wird
+  _holdPlace(o) {
+    const k = `${o.store}|${o.name}`;
+    if (!this._hold || this._hold.key !== k) this._hold = { key: k, first: !!(this._firstKeys && this._firstKeys.has(k)), boxed: !!(this._boxKeys && this._boxKeys.has(k)) };
+  }
   async _step(o, delta, btn) {
+    this._holdPlace(o);
     const it = this._same(o)[0];
     if (!it) return this._add(o, btn);
     return this._stepIt(it, delta);
@@ -1870,6 +1883,7 @@ class SmartDiscountsCard extends HTMLElement {
     } catch (e) { btn.disabled = false; btn.textContent = (e && e.message) || this._t.error; }
   }
   async _add(o, btn) {
+    this._holdPlace(o);
     // sofort als „1“ zählen (vorläufiger Eintrag), dann im Hintergrund schreiben
     const note = this._offerNote(o);
     // auch wenn in eine Quell-Liste der kombinierten Liste geschrieben wird: der Eintrag erscheint ja in dieser Liste
