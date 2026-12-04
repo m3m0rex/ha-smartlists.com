@@ -1,11 +1,11 @@
 {
   "android": {
-    "version": "0.2.23",
+    "version": "0.2.25",
     "published": false,
     "url": ""
   },
   "ios": {
-    "version": "0.2.23",
+    "version": "0.2.25",
     "published": false,
     "url": ""
   }
