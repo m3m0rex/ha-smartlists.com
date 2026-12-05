@@ -11,7 +11,7 @@
  * base_price/price_per_unit, category) und lassen sich je Quelle mit `map:` festlegen.
  * Keine externen Abhängigkeiten; nutzt die Theme-Variablen von Home Assistant. */
 (() => {
-const VERSION = "1.3.43";
+const VERSION = "1.3.44";
 const TAG = "smartdiscounts-card";
 // Reiter „Meine Liste“ (Abgleich mit der Liste, Sammeln, günstigster Einkauf) – vorerst ausgeschaltet
 const LIST_TAB = false;
@@ -372,7 +372,7 @@ const STYLE = `
   .mx .cell { flex-direction:column; align-items:flex-end; justify-content:center; gap:0; } .mx .cp { white-space:nowrap; }
   .pc .pct { color:var(--error-color,#db4437); font-weight:800; }
   .withbonus { color:var(--warning-color,#e65100); font-weight:600; }
-  .bonus { display:inline-block; font-size:.7rem; font-weight:700; padding:0 6px; border-radius:6px; border:1px dashed var(--warning-color,#ff9800); color:var(--warning-color,#e65100); white-space:nowrap; }
+  .bonus { display:inline-block; font-size:.7rem; font-weight:700; padding:0 6px; border-radius:6px; background:var(--warning-color,#ffa600); color:#1c1300; white-space:nowrap; }  /* gefüllt: dunkle Schrift auf Gelb liest sich in hellen und dunklen Themes; der gestrichelte Rahmen mit gelber Schrift nicht */
   .tl .pctb { position:absolute; left:6px; top:6px; background:var(--error-color,#db4437); color:#fff; font-size:.66rem; font-weight:800; padding:0 5px; border-radius:7px; z-index:1; }
   .sum { margin-top:10px; padding:10px 12px; background:var(--secondary-background-color,#f6f6f6); border-radius:12px; display:flex; align-items:center; gap:10px; font-size:.86rem; flex-wrap:wrap; }
   .sum small { display:block; color:var(--secondary-text-color); font-size:.76rem; } .sum .sp { flex:1; }
@@ -388,7 +388,7 @@ const STYLE = `
   .lrow { display:flex; align-items:center; gap:10px; padding:7px 2px; border-bottom:1px solid var(--divider-color,#e0e0e0); }
   .lrow:last-child { border-bottom:0; }
   .lrow .n { flex:1; min-width:0; font-size:.9rem; overflow-wrap:anywhere; }
-  .lrow .n small { display:block; color:var(--secondary-text-color); font-size:.74rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lrow .n small { display:block; color:var(--secondary-text-color); font-size:.74rem; line-height:1.55; overflow-wrap:anywhere; }  /* bricht um statt abzuschneiden: schmal stehen Markt, Bonus, Grundpreis und Gültigkeit sonst nur als „…“ da */
   /* Listenansicht: Preis in fester Spalte, daneben in jeder Zeile derselbe Zähler (bei 0 blass) – nichts springt */
   .lrow .pr { min-width:74px; flex:none; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .lrow .pr .withbonus { display:block; font-size:.74rem; }  /* Preis mit Bonus unter den echten Preis, sonst schiebt er sich über den Zähler */
@@ -708,6 +708,7 @@ class SmartDiscountsCard extends HTMLElement {
       const r = await this._hass.callWS({ type: "todo/item/list", entity_id: id });
       this._items = (r.items || []).filter((i) => i.status !== "completed").map((i) => ({ uid: i.uid, text: i.summary || "", note: i.description || "", name: itemName(i.summary) }));
     } catch (e) { this._items = []; this._error = (e && e.message) || this._t.error; }
+    this._settlePending();
     if (light && this._perm) { this._storeFilter(); return; }
     // Mit SmartLists: dessen Rechte für diese Liste und diesen Benutzer gelten auch hier (nur abhaken = nichts hinzufügen/ändern).
     this._perm = { add: true, rename: true, delete: true, note: true };
@@ -1580,7 +1581,8 @@ class SmartDiscountsCard extends HTMLElement {
         c.show_images ? h("div", { class: "thumb", style: o.image ? `background-image:url("${String(o.image).replace(/"/g, "%22")}");background-color:#fff` : null }, o.image || got ? null : "🏷️",
           got ? h("span", { class: "gotck", "aria-hidden": "true" }, "✓") : null) : null,
         h("div", { class: "n" }, mine ? h("span", { title: t.on_list }, "📝 ") : null, o.name,
-          sub || byCat || got ? h("small", {}, got ? h("b", { class: "gott" }, `✓ ${t.on_n.replace("{n}", got)}${sub || byCat ? " · " : ""}`) : null, byCat ? [this._storeBadge(o), " "] : null, sub) : null),
+          // wie oft es auf der Liste steht, zeigt der Zähler rechts (und der Haken auf dem Bild) – hier nur Markt, Bonus, Grundpreis, Gültigkeit
+          sub || byCat ? h("small", {}, byCat ? [this._storeBadge(o), " "] : null, sub) : null),
         h("div", { class: "pr" }, h("b", {}, this._pr(o)), o.old ? h("s", {}, this._money(o.old)) : null, o.pct ? h("span", { class: "pct" }, `−${o.pct}%`) : null, this._trendEl(o)),
         this._slot(o));
     };
@@ -1791,7 +1793,16 @@ class SmartDiscountsCard extends HTMLElement {
     return this._stepIt(it, delta);
   }
   async _stepIt(it, delta) {
-    if (String(it.uid).startsWith("tmp-")) return;  // gerade erst hinzugefügt – kurz warten, bis Home Assistant es kennt
+    // gerade erst hinzugefügt, Home Assistant kennt den Eintrag noch nicht: am vorläufigen weiterzählen – die Menge
+    // wird nachgetragen, sobald der echte da ist (_settlePending)
+    if (String(it.uid).startsWith("tmp-")) {
+      const p = this._pend && [...this._pend.values()].find((x) => x.tmp === it);
+      if (!p) return;
+      const m = this._countOf(it.text) + delta;
+      if (m <= 0) { p.gone = true; this._items = this._items.filter((x) => x !== it); } else { it.text = this._withCount(it.text, m); it.name = itemName(it.text); }
+      this._cntFor = null; this._render(); return;
+    }
+    if (this._pend) this._pend.delete(this._key(it.text));  // ab hier zählt, was am echten Eintrag getippt wird
     const n = this._countOf(it.text) + delta, before = it.text;
     if (n <= 0) this._items = this._items.filter((x) => x !== it); else { it.text = this._withCount(it.text, n); it.name = itemName(it.text); }
     this._cntFor = null;
@@ -1885,15 +1896,55 @@ class SmartDiscountsCard extends HTMLElement {
   async _add(o, btn) {
     this._holdPlace(o);
     // sofort als „1“ zählen (vorläufiger Eintrag), dann im Hintergrund schreiben
-    const note = this._offerNote(o);
+    const note = this._offerNote(o), key = this._key(o.name), pend = this._pend || (this._pend = new Map());
+    // gerade wieder auf 0 gezählt, der echte Eintrag ist aber noch unterwegs: denselben vorläufigen Eintrag wieder zeigen
+    const old = pend.get(key);
+    if (old && old.gone) {
+      old.gone = false; old.tmp.text = o.name; old.tmp.name = itemName(o.name); old.until = Date.now() + 8000;
+      this._items = [...(this._items || []), old.tmp]; this._cntFor = null; this._render(); return;
+    }
     // auch wenn in eine Quell-Liste der kombinierten Liste geschrieben wird: der Eintrag erscheint ja in dieser Liste
-    this._items = [...(this._items || []), { uid: `tmp-${Date.now()}`, text: o.name, note, name: itemName(o.name) }];
+    const tmp = { uid: `tmp-${Date.now()}`, text: o.name, note, name: itemName(o.name) };
+    // Der vorläufige Eintrag bleibt, bis die Liste den echten meldet: eine kombinierte Liste kennt ihn erst einen Moment
+    // nach dem Schreiben in ihre Quell-Liste – ohne das stand der Zähler kurz wieder auf 0 und die Zeile ruckte.
+    pend.set(key, { tmp, until: Date.now() + 8000 });
+    this._items = [...(this._items || []), tmp];
+    this._cntFor = null;
     this._render();
     try {
       // "add_to": in diese Liste hinzufügen (z. B. die eigene Quell-Liste einer kombinierten Liste) – sonst in "list"
       await this._hass.callService("todo", "add_item", { item: o.name, description: note }, { entity_id: this._addTarget() });
       this._sig = null; await this._loadList(true); this._render();
-    } catch (e) { await this._loadList(true); this._render(); this._toastErr(e); }
+      // kam der echte Eintrag noch nicht an, später noch einmal nachsehen (und am Ende den vorläufigen aufgeben)
+      [1200, 3500, 8200].forEach((ms) => setTimeout(async () => { if (pend.has(key)) { await this._loadList(true); this._render(); } }, ms));
+    } catch (e) { pend.delete(key); await this._loadList(true); this._render(); this._toastErr(e); }
+  }
+  // Vorläufige Einträge nach jedem Laden der Liste abgleichen: ist der echte da, übernimmt er die inzwischen gezählte
+  // Menge (＋ ging schon, während er unterwegs war); fehlt er noch, bleibt der vorläufige stehen.
+  _settlePending() {
+    const pend = this._pend;
+    if (!pend || !pend.size || !Array.isArray(this._items)) return;
+    for (const [key, p] of [...pend]) {
+      const real = this._items.find((x) => !String(x.uid).startsWith("tmp-") && this._key(x.text) === key);
+      if (!real) {
+        if (Date.now() >= p.until) pend.delete(key);
+        else if (!p.gone) this._items = [...this._items, p.tmp];
+        continue;
+      }
+      const want = p.gone ? 0 : this._countOf(p.tmp.text), have = this._countOf(real.text);
+      if (want === have || Date.now() >= p.until) { pend.delete(key); continue; }
+      const before = real.text;
+      if (!p.sent) {
+        p.sent = true; p.until = Date.now() + 5000;
+        const call = want <= 0 ? this._hass.callService("todo", "remove_item", { item: real.uid }, { entity_id: this._config.list })
+          : this._hass.callService("todo", "update_item", { item: real.uid, rename: this._withCount(before, want) }, { entity_id: this._config.list });
+        Promise.resolve(call).catch(() => { pend.delete(key); });
+      }
+      // bis Home Assistant die Menge meldet, schon die gezählte zeigen
+      if (want <= 0) this._items = this._items.filter((x) => x !== real);
+      else { real.text = this._withCount(before, want); real.name = itemName(real.text); }
+    }
+    this._cntFor = null;
   }
 }
 
