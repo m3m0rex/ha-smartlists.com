@@ -160,6 +160,8 @@ function sourcesOf(hass, cfg) {
   if (cfg === "auto" || !Array.isArray(cfg) || cfg.includes("auto")) {
     for (const id of Object.keys(st)) {
       if (!id.startsWith("sensor.") || out.some((s) => s.entity === id)) continue;
+      // Grocery Deals sammelt nur Kopien aus den Markt-Sensoren (je Suchbegriff ein Sensor) – das wären doppelte Angebote
+      if (/^sensor\.grocery_deals_/.test(id)) continue;
       const attr = LIST_ATTRS.find((a) => Array.isArray(st[id].attributes[a]) && st[id].attributes[a].length && typeof st[id].attributes[a][0] === "object"
         && FIELDS.name.some((f) => f in st[id].attributes[a][0]) && FIELDS.price.some((f) => f in st[id].attributes[a][0]));
       if (attr) out.push({ entity: id, attribute: attr });
