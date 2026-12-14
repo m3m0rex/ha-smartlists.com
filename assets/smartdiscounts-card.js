@@ -175,6 +175,21 @@ function storeOf(src, state) {
   return { label, color: src.color || (k2 && k2[2]) || (known && known[2]) || "#6b7280" };
 }
 // alle Angebote aller Quellen, vereinheitlicht
+// Datum aus einem Sensor: „2026-12-19“, „19.12.2026“, „19.12.“ oder „19.12“ (ohne Jahr: dieses, außer der Tag liegt
+// mehr als ein halbes Jahr zurück – dann nächstes Jahr, z. B. „02.01.“ im Dezember). Sonst null.
+function isoDay(v) {
+  const s = String(v == null ? "" : v).trim();
+  let m = s.match(/^(\d{4})-(\d\d)-(\d\d)/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/^(\d{1,2})\.(\d{1,2})\.?(\d{4})?$/);
+  if (!m) return null;
+  const now = new Date(), d = +m[1], mo = +m[2];
+  if (!(d >= 1 && d <= 31 && mo >= 1 && mo <= 12)) return null;
+  let y = m[3] ? +m[3] : now.getFullYear();
+  if (!m[3] && new Date(y, mo - 1, d) < new Date(now.getFullYear(), now.getMonth() - 6, now.getDate())) y += 1;
+  return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+const PREVIEW_RE = /preview|vorschau|(^|[^a-z])next([^a-z]|$)|next_?week|naechste_?woche|nachste_?woche|upcoming|kommende/;
 function collectOffers(hass, cfg) {
   const out = [], seen = new Map();  // dasselbe Angebot aus zwei Sensoren (z. B. zwei Integrationen für denselben Markt) nur einmal
   const today = new Date().toISOString().slice(0, 10);
@@ -188,14 +203,19 @@ function collectOffers(hass, cfg) {
     const store = storeOf(src, state);
     // Vorschau-Sensor (Prospekt der nächsten Woche, z. B. sensor.rewe_preview): seine Angebote gelten als „demnächst“,
     // auch wenn kein Startdatum dabeisteht – dann ab dem nächsten Montag. `preview: true/false` an der Quelle legt es fest.
-    const preview = src.preview === undefined ? /preview|vorschau|next_?week|naechste_?woche|nachste_?woche|upcoming|kommende/.test(norm(`${src.entity} ${state.attributes.friendly_name || ""}`)) : !!src.preview;
+    // ALDI Nord heißt sein Vorschau-Sensor …_offers_next („Offers Next“)
+    const preview = src.preview === undefined ? PREVIEW_RE.test(norm(`${src.entity} ${state.attributes.friendly_name || ""}`)) : !!src.preview;
+    // gültig bis: manche Integrationen (ALDI, NORMA) geben es nur einmal für den ganzen Sensor an, oft ohne Jahr („19.12.“)
+    const sensorUntil = isoDay(state.attributes.valid_until || state.attributes.end_date);
 
     const pick = (o, f) => { const key = (src.map && src.map[f]) || FIELDS[f].find((k) => o[k] != null && o[k] !== ""); return key ? get(o, key) : null; };
     rows.forEach((o, i) => {
       if (!o || typeof o !== "object") return;
       const name = pick(o, "name"), price = num(pick(o, "price"));
-      if (!name || price == null) return;
-      const unitText = pick(o, "unit"), until = pick(o, "until") ? String(pick(o, "until")).slice(0, 10) : null;
+      // ohne Namen oder ohne Preis (0,00 €) ist es kein Angebot: ALDI Nord liefert viele leere Platzhalter
+      if (!name || !String(name).trim() || price == null || !(price > 0)) return;
+      const own = pick(o, "until"), until = (own ? isoDay(own) || String(own).slice(0, 10) : null) || sensorUntil;
+      const unitText = pick(o, "unit");
       if (until && /^\d{4}-\d\d-\d\d$/.test(until) && until < today) return;  // abgelaufen
       // gilt erst ab einem späteren Tag (z. B. das Prospekt der nächsten Woche): als „demnächst“ führen
       const fromRaw = pick(o, "from") ? String(pick(o, "from")).slice(0, 10) : null;
@@ -2269,5 +2289,5 @@ window.customCards.push({ type: TAG, name: "SmartDiscounts", description: "Super
 console.info(`%c SMARTDISCOUNTS-CARD %c ${VERSION} `, "background:#e39a1c;color:#111;font-weight:700", "background:#222;color:#fff");
 // Test-Hilfen (reine Funktionen)
 // … und für andere Karten (SmartLists zeigt damit den 🏷️-Hinweis in der Einkaufsliste)
-window.SmartDiscounts = { slimConfig, termParts, itemName, matches, num, unitPrice, bestBasket, rememberPrices, priceKeys, hintsFrom, offers: (hass, sources = "auto") => offersCached(hass, sources), dealsFor: dealsForCached };
+window.SmartDiscounts = { isoDay, slimConfig, termParts, itemName, matches, num, unitPrice, bestBasket, rememberPrices, priceKeys, hintsFrom, offers: (hass, sources = "auto") => offersCached(hass, sources), dealsFor: dealsForCached };
 })();
