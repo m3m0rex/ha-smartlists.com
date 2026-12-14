@@ -1649,8 +1649,9 @@ class SmartDiscountsCard extends HTMLElement {
     // Gezeichnete Zeilen, Kacheln und Regale merken: sie werden wiederverwendet, solange sich an ihnen nichts ändert
     // (Menge auf der Liste, „passt zu einem Eintrag“). Alles, wovon ihr Aussehen sonst abhängt, leert den Speicher.
     const asListNow = this._view === "list";
-    const deps = [this._all, this._next, c, this._catMap, this._catOrder, this._hints, JSON.stringify(this._perm || {}), this._hass.language, new Date().toDateString(), byCat, asListNow, this._t];
-    if (!this._kc || this._kc.deps.length !== deps.length || this._kc.deps.some((d, i) => d !== deps[i])) this._kc = { deps, map: new Map() };
+    // Die Einstellungen als Text vergleichen, nicht als Objekt: sie können an Ort und Stelle geändert werden (Liste verbinden)
+    const deps = [this._all, this._next, JSON.stringify(c), this._catMap, this._catOrder, this._hints, JSON.stringify(this._perm || {}), this._hass.language, new Date().toDateString(), byCat, asListNow, this._t];
+    if (!this._kc || this._kc.deps.length !== deps.length || this._kc.deps.some((d, i) => d !== deps[i])) this._kc = { deps, map: new Map(), rows: {} };
     const kc = this._collect() ? null : this._kc.map, usedKeys = new Set();
     const keep = (key, sig, build) => {
       if (!kc || usedKeys.has(key)) return build();  // derselbe Schlüssel zweimal (Angebot doppelt geliefert): das zweite frisch
@@ -1659,7 +1660,19 @@ class SmartDiscountsCard extends HTMLElement {
       if (!e || e.sig !== sig) { e = build(); e.sig = sig; kc.set(key, e); }
       return e;
     };
-    const kept = (ns, make) => (o) => { const got = this._onListCount(o), mine = !got && onList(o); return keep(`${ns}|${o.store}|${o.name}|${o.price}`, `${got}|${mine ? 1 : 0}`, () => ({ node: make(o) })).node; };
+    // Zeilen und Kacheln hängen am Angebot selbst (nicht an Markt + Name + Preis): dasselbe Produkt kann diese und
+    // nächste Woche gleich heißen und gleich viel kosten – es sind trotzdem zwei Angebote mit eigener Gültigkeit
+    const kept = (ns, make) => {
+      const rows = kc ? (this._kc.rows[ns] || (this._kc.rows[ns] = new Map())) : null, used = new Set();
+      return (o) => {
+        if (!rows || used.has(o)) return make(o);
+        used.add(o);
+        const got = this._onListCount(o), mine = !got && onList(o), sig = `${got}|${mine ? 1 : 0}`;
+        let e = rows.get(o);
+        if (!e || e.sig !== sig) { e = { sig, node: make(o) }; rows.set(o, e); }
+        return e.node;
+      };
+    };
     const tile = (o) => {
       const got = this._onListCount(o), mine = !got && onList(o);
       // steht genau dieses Angebot schon auf der Liste: Bild grün abgedunkelt, Haken darüber, Anzahl unten rechts
@@ -1726,7 +1739,7 @@ class SmartDiscountsCard extends HTMLElement {
         return ent.node;
       }
       const more = all.length > lim && !q && !this._cat;
-      const ent = keep(`shelf|s|${s}`, `${open}|${asList}|${all.length}|${more}|${c.tile_flow}`, () => {
+      const ent = keep(`shelf|s|${s}`, `${open}|${asList}|${all.length}|${more}|${c.tile_flow}|${all[0].bonus ? JSON.stringify(all[0].bonus) : ""}`, () => {
         const slot = asList ? h("div", { class: "lrows" }) : h("div", { class: `rail ${open || c.tile_flow !== "scroll" ? "open" : ""}` });  // Standard: Raster von oben nach unten; "scroll" = eine Zeile zum Wischen
         return { slot, node: h("div", { class: "shelf" }, h("h4", {}, this._storeBadge(all[0]), h("small", {}, `${all.length} ${t.offers}`), h("span", { class: "sp" }),
           more ? h("button", { type: "button", onclick: () => { if (open) this._open.delete(s); else this._open.add(s); this._render(); } }, open ? t.less : `${t.all} →`) : null), slot) };
