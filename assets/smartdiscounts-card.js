@@ -765,9 +765,9 @@ class SmartDiscountsCard extends HTMLElement {
     if (!id || !this._hass.states[id]) { this._items = null; return; }
     try {
       const r = await this._hass.callWS({ type: "todo/item/list", entity_id: id });
-      this._items = (r.items || []).filter((i) => i.status !== "completed").map((i) => ({ uid: i.uid, text: i.summary || "", note: i.description || "", name: itemName(i.summary) }));
+      this._items = (r.items || []).filter((i) => i.status !== "completed").map((i) => { const text = this._unlabel(i.summary || ""); return { uid: i.uid, raw: i.summary || "", text, note: i.description || "", name: itemName(text) }; });
     } catch (e) { this._items = []; this._error = (e && e.message) || this._t.error; }
-    this._settlePending();
+    this._cntFor = null;
     if (light && this._perm) { this._storeFilter(); return; }
     // Mit SmartLists: dessen Rechte für diese Liste und diesen Benutzer gelten auch hier (nur abhaken = nichts hinzufügen/ändern).
     this._perm = { add: true, rename: true, delete: true, note: true };
@@ -776,6 +776,19 @@ class SmartDiscountsCard extends HTMLElement {
       try {
         const r = await this._hass.callWS({ type: "smartlists/get_list", entity_id: id });
         if (r && r.permissions) this._perm = { ...this._perm, ...r.permissions };
+        // Kombinierte Liste mit Herkunft im Namen („Butter · Einkauf“ bzw. „[Einkauf] Butter“): Home Assistant bekommt den
+        // Namen mit Zusatz, SmartLists kennt ihn ohne. Den Zusatz hier lernen und künftig abschneiden – sonst passt kein
+        // Angebot zu seinem Eintrag, der Zähler bleibt auf 0, und ＋ auf einem gerade hinzugefügten Artikel ging verloren.
+        if (r && Array.isArray(r.items)) {
+          const clean = Object.fromEntries(r.items.map((i) => [i.uid, i.text]));
+          const lbl = this._lbl || (this._lbl = { pre: new Set(), suf: new Set() });
+          for (const it of this._items) {
+            const c = clean[it.uid];
+            if (typeof c !== "string" || !c || c === it.raw) continue;
+            if (it.raw.startsWith(c)) lbl.suf.add(it.raw.slice(c.length)); else if (it.raw.endsWith(c)) lbl.pre.add(it.raw.slice(0, it.raw.length - c.length));
+            it.text = c; it.name = itemName(c);
+          }
+        }
         // Kombinierte Liste: zu jedem Eintrag der Name seiner Quell-Liste (für „Meine Einkaufsliste“)
         const nm = r && r.type === "combined" && Array.isArray(r.sources) ? Object.fromEntries(r.sources.map((x) => [x.entity_id, x.name || x.entity_id])) : null;
         this._srcName = nm && Array.isArray(r.items) ? Object.fromEntries(r.items.map((i) => [i.uid, nm[i.source_entity] || ""])) : {};
@@ -793,6 +806,14 @@ class SmartDiscountsCard extends HTMLElement {
       catch (e) { /* keine SmartLists-Liste oder kein Zugriff: Home Assistant entscheidet beim Schreiben */ }
     }
     this._storeFilter();
+  }
+  // Herkunfts-Zusatz einer kombinierten SmartLists-Liste abschneiden (gelernt beim letzten vollen Laden, siehe _loadList)
+  _unlabel(text) {
+    const l = this._lbl;
+    if (!l || !text) return text;
+    for (const x of l.suf) if (x && text.endsWith(x)) return text.slice(0, text.length - x.length);
+    for (const x of l.pre) if (x && text.startsWith(x)) return text.slice(x.length);
+    return text;
   }
   // "stores_list": auch die Einkaufsliste auf die Märkte aus "stores" beschränken. Einträge ohne Markt bleiben (gibt es
   // überall); Markt aus SmartLists (sonst @Markt im Text) oder aus dem Angebot am Eintrag.
@@ -1898,35 +1919,80 @@ class SmartDiscountsCard extends HTMLElement {
     if (this._cntFor !== this._items || !this._cnt) {
       this._cntFor = this._items; this._cnt = new Map(); this._onl = new Map();
       (this._items || []).forEach((i) => { const k = this._key(i.text); if (k) this._cnt.set(k, (this._cnt.get(k) || 0) + this._countOf(i.text)); });
+      // per ＋/− gewählte Menge, die noch nicht in der Liste angekommen ist (_want): die zählt, nicht der alte Stand
+      if (this._want) for (const [k, w] of this._want) { if (w.n > 0) this._cnt.set(k, w.n); else this._cnt.delete(k); }
     }
     return this._cnt;
   }
   _keyRaw(text) { return norm(this._withCount(String(text || "").split(/\s+/).filter((w) => w && !/^[@#*!+~]/.test(w)).join(" "), 1)).replace(/\s+/g, " ").trim(); }
   _same(o) { const key = this._key(o.name); return key ? (this._items || []).filter((i) => this._key(i.text) === key) : []; }
   _onListCount(o) { const k = this._key(o.name); return (k && this._counts().get(k)) || 0; }
-  // ＋/− zählen sofort (in der Karte), geschrieben wird danach im Hintergrund; danach nur die Einträge neu holen
   // merkt, wo das angetippte Angebot gerade steht (vorn im Regal? im Kasten „Auf deiner Liste“?) – dort bleibt es, bis ein anderes angetippt wird
   _holdPlace(o) {
     const k = `${o.store}|${o.name}`;
     if (!this._hold || this._hold.key !== k) this._hold = { key: k, first: !!(this._firstKeys && this._firstKeys.has(k)), boxed: !!(this._boxKeys && this._boxKeys.has(k)) };
   }
-  async _step(o, delta, btn) {
+  // ＋/− an einem Angebot: die Karte merkt sich die gewünschte Menge (_want) und zeigt sie sofort; geschrieben wird kurz
+  // danach, je Produkt immer nur ein Schreiben auf einmal, bis die Liste genau diese Menge meldet. Schnelles ＋ ＋ ＋ wird
+  // so zu einem Schreiben; eine Antwort, die älter ist als der letzte Tipp, setzt den Zähler nicht zurück; und ein gerade
+  // hinzugefügter Eintrag, den eine kombinierte Liste erst etwas später meldet, wird nicht zweimal angelegt.
+  async _step(o, delta, btn) { this._bump(o, delta); }
+  async _add(o, btn) { this._bump(o, 1); }
+  _bump(o, delta) {
     this._holdPlace(o);
-    const it = this._same(o)[0];
-    if (!it) return this._add(o, btn);
-    return this._stepIt(it, delta);
+    const key = this._key(o.name);
+    if (!key) return;
+    const want = this._want || (this._want = new Map());
+    const n = Math.max(0, this._onListCount(o) + delta);
+    const w = want.get(key) || { note: this._offerNote(o), added: 0 };
+    w.n = n; w.o = o;
+    want.set(key, w);
+    this._cntFor = null;
+    this._render();
+    clearTimeout(w.timer);
+    w.timer = setTimeout(() => this._syncWant(key), 350);
+  }
+  async _syncWant(key) {
+    const want = this._want, w = want && want.get(key);
+    if (!w || w.busy) return;
+    w.busy = true;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    let done = false;
+    try {
+      for (let round = 0; round < 10 && !done; round++) {
+        await this._loadList(true);
+        this._render();  // was sich sonst an der Liste geändert hat, gleich zeigen (Summe im Kasten, andere Zähler)
+        const real = (this._items || []).filter((i) => this._key(i.text) === key);
+        const have = real.reduce((a, i) => a + this._countOf(i.text), 0), target = w.n;
+        if (have === target) { done = true; break; }
+        if (!real.length) {
+          if (target <= 0) { done = true; break; }
+          // schon hinzugefügt, die Liste kennt den Eintrag aber noch nicht: warten statt ein zweites Mal anlegen
+          if (w.added && Date.now() - w.added < 6000) { await sleep(500); continue; }
+          // "add_to": in diese Liste hinzufügen (z. B. die eigene Quell-Liste einer kombinierten Liste) – sonst in "list"
+          await this._hass.callService("todo", "add_item", { item: this._withCount(w.o.name, target), description: w.note }, { entity_id: this._addTarget() });
+          w.added = Date.now();
+          continue;
+        }
+        if (target <= 0) await this._hass.callService("todo", "remove_item", { item: real.map((i) => i.uid) }, { entity_id: this._config.list });
+        else {
+          await this._hass.callService("todo", "update_item", { item: real[0].uid, rename: this._withCount(real[0].text, target) }, { entity_id: this._config.list });
+          if (real.length > 1) await this._hass.callService("todo", "remove_item", { item: real.slice(1).map((i) => i.uid) }, { entity_id: this._config.list });
+        }
+      }
+    } catch (e) { done = true; this._toastErr(e); }
+    w.busy = false;
+    // Schreiben beendet (oder aufgegeben): ab jetzt gilt wieder, was die Liste meldet – außer es wurde inzwischen
+    // weiter getippt, dann gleich noch eine Runde mit der neuen Menge
+    const cur = want.get(key);
+    if (cur === w) {
+      const have = (this._items || []).filter((i) => this._key(i.text) === key).reduce((a, i) => a + this._countOf(i.text), 0);
+      if (done && have !== w.n) setTimeout(() => this._syncWant(key), 50); else want.delete(key);
+    } else if (cur) setTimeout(() => this._syncWant(key), 50);
+    this._sig = null; this._cntFor = null; this._render();
   }
   async _stepIt(it, delta) {
-    // gerade erst hinzugefügt, Home Assistant kennt den Eintrag noch nicht: am vorläufigen weiterzählen – die Menge
-    // wird nachgetragen, sobald der echte da ist (_settlePending)
-    if (String(it.uid).startsWith("tmp-")) {
-      const p = this._pend && [...this._pend.values()].find((x) => x.tmp === it);
-      if (!p) return;
-      const m = this._countOf(it.text) + delta;
-      if (m <= 0) { p.gone = true; this._items = this._items.filter((x) => x !== it); } else { it.text = this._withCount(it.text, m); it.name = itemName(it.text); }
-      this._cntFor = null; this._render(); return;
-    }
-    if (this._pend) this._pend.delete(this._key(it.text));  // ab hier zählt, was am echten Eintrag getippt wird
+    if (String(it.uid).startsWith("tmp-")) return;  // gerade erst hinzugefügt – kurz warten, bis Home Assistant es kennt
     const n = this._countOf(it.text) + delta, before = it.text;
     if (n <= 0) this._items = this._items.filter((x) => x !== it); else { it.text = this._withCount(it.text, n); it.name = itemName(it.text); }
     this._cntFor = null;
@@ -2016,59 +2082,6 @@ class SmartDiscountsCard extends HTMLElement {
       }
       this._sig = null; await this._loadList(); this._render();
     } catch (e) { btn.disabled = false; btn.textContent = (e && e.message) || this._t.error; }
-  }
-  async _add(o, btn) {
-    this._holdPlace(o);
-    // sofort als „1“ zählen (vorläufiger Eintrag), dann im Hintergrund schreiben
-    const note = this._offerNote(o), key = this._key(o.name), pend = this._pend || (this._pend = new Map());
-    // gerade wieder auf 0 gezählt, der echte Eintrag ist aber noch unterwegs: denselben vorläufigen Eintrag wieder zeigen
-    const old = pend.get(key);
-    if (old && old.gone) {
-      old.gone = false; old.tmp.text = o.name; old.tmp.name = itemName(o.name); old.until = Date.now() + 8000;
-      this._items = [...(this._items || []), old.tmp]; this._cntFor = null; this._render(); return;
-    }
-    // auch wenn in eine Quell-Liste der kombinierten Liste geschrieben wird: der Eintrag erscheint ja in dieser Liste
-    const tmp = { uid: `tmp-${Date.now()}`, text: o.name, note, name: itemName(o.name) };
-    // Der vorläufige Eintrag bleibt, bis die Liste den echten meldet: eine kombinierte Liste kennt ihn erst einen Moment
-    // nach dem Schreiben in ihre Quell-Liste – ohne das stand der Zähler kurz wieder auf 0 und die Zeile ruckte.
-    pend.set(key, { tmp, until: Date.now() + 8000 });
-    this._items = [...(this._items || []), tmp];
-    this._cntFor = null;
-    this._render();
-    try {
-      // "add_to": in diese Liste hinzufügen (z. B. die eigene Quell-Liste einer kombinierten Liste) – sonst in "list"
-      await this._hass.callService("todo", "add_item", { item: o.name, description: note }, { entity_id: this._addTarget() });
-      this._sig = null; await this._loadList(true); this._render();
-      // kam der echte Eintrag noch nicht an, später noch einmal nachsehen (und am Ende den vorläufigen aufgeben)
-      [1200, 3500, 8200].forEach((ms) => setTimeout(async () => { if (pend.has(key)) { await this._loadList(true); this._render(); } }, ms));
-    } catch (e) { pend.delete(key); await this._loadList(true); this._render(); this._toastErr(e); }
-  }
-  // Vorläufige Einträge nach jedem Laden der Liste abgleichen: ist der echte da, übernimmt er die inzwischen gezählte
-  // Menge (＋ ging schon, während er unterwegs war); fehlt er noch, bleibt der vorläufige stehen.
-  _settlePending() {
-    const pend = this._pend;
-    if (!pend || !pend.size || !Array.isArray(this._items)) return;
-    for (const [key, p] of [...pend]) {
-      const real = this._items.find((x) => !String(x.uid).startsWith("tmp-") && this._key(x.text) === key);
-      if (!real) {
-        if (Date.now() >= p.until) pend.delete(key);
-        else if (!p.gone) this._items = [...this._items, p.tmp];
-        continue;
-      }
-      const want = p.gone ? 0 : this._countOf(p.tmp.text), have = this._countOf(real.text);
-      if (want === have || Date.now() >= p.until) { pend.delete(key); continue; }
-      const before = real.text;
-      if (!p.sent) {
-        p.sent = true; p.until = Date.now() + 5000;
-        const call = want <= 0 ? this._hass.callService("todo", "remove_item", { item: real.uid }, { entity_id: this._config.list })
-          : this._hass.callService("todo", "update_item", { item: real.uid, rename: this._withCount(before, want) }, { entity_id: this._config.list });
-        Promise.resolve(call).catch(() => { pend.delete(key); });
-      }
-      // bis Home Assistant die Menge meldet, schon die gezählte zeigen
-      if (want <= 0) this._items = this._items.filter((x) => x !== real);
-      else { real.text = this._withCount(before, want); real.name = itemName(real.text); }
-    }
-    this._cntFor = null;
   }
 }
 
