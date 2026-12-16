@@ -1,16 +1,16 @@
 {
   "smartlists": {
-    "version": "4.2.0",
-    "url": "https://github.com/m3m0rex/ha_smartlists/releases/tag/v4.2.0",
-    "published": "2026-12-14"
+    "version": "4.3.0",
+    "url": "https://github.com/m3m0rex/ha_smartlists/releases/tag/v4.3.0",
+    "published": "2026-12-15"
   },
   "smartdiscounts": {
-    "version": "1.4.0",
-    "url": "https://github.com/m3m0rex/ha_smartdiscounts-card/releases/tag/v1.4.0",
-    "published": "2026-12-14"
+    "version": "1.5.0",
+    "url": "https://github.com/m3m0rex/ha_smartdiscounts-card/releases/tag/v1.5.0",
+    "published": "2026-12-15"
   },
   "smartlists_go": {
-    "version": "0.2.25",
+    "version": "0.2.26",
     "url": "",
     "published": "",
     "released": false
