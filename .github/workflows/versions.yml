@@ -1,4 +1,4 @@
-# Keeps downloads/versions.json up to date: the latest stable release of SmartLists and SmartDiscounts, the version
+# Keeps downloads/versions.json up to date: the latest stable release of SmartLists, SmartDiscounts and SmartOffers, the version
 # of the app SmartLists Go,
 # and the newest beta when it is newer than the stable one.
 # Runs every hour and on demand (Actions → "Update version numbers" → Run workflow).

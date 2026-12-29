@@ -1,4 +1,4 @@
-"""Writes downloads/versions.json with the latest stable release of each project – SmartLists, SmartDiscounts and
+"""Writes downloads/versions.json with the latest stable release of each project – SmartLists, SmartDiscounts, SmartOffers and
 the app SmartLists Go ("smartlists_go", taken from downloads/version.json or downloads/app.json).
 
 "Latest" is what GitHub marks as the latest release: drafts and pre-releases (betas) do not count.
@@ -10,7 +10,8 @@ import os
 import pathlib
 import urllib.request
 
-REPOS = {"smartlists": "m3m0rex/ha_smartlists", "smartdiscounts": "m3m0rex/ha_smartdiscounts-card"}
+REPOS = {"smartlists": "m3m0rex/ha_smartlists", "smartdiscounts": "m3m0rex/ha_smartdiscounts-card",
+         "smartoffers": "m3m0rex/ha_smartoffers"}
 OUT = pathlib.Path("downloads/versions.json")
 
 

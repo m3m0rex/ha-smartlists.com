@@ -55,7 +55,7 @@ PAGES = {
 <h2>Verbraucherstreitbeilegung</h2>
 <p>Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
 <h2>Hinweis</h2>
-<p>SmartLists, SmartDiscounts und SmartLists Go sind private, unentgeltliche Projekte und stehen in keiner Verbindung zu Home Assistant oder der Open Home Foundation.</p>""",
+<p>SmartLists, SmartDiscounts, SmartOffers und SmartLists Go sind private, unentgeltliche Projekte und stehen in keiner Verbindung zu Home Assistant oder der Open Home Foundation.</p>""",
         "privacy_body": f"""<h1>Datenschutzerklärung</h1><p class="lead">Stand: November 2026</p>
 <div class="short"><div><b>Keine Cookies</b>Diese Webseite setzt keine Cookies.</div><div><b>Kein Tracking</b>Keine Statistik, keine Werbung, keine eingebundenen Dienste.</div><div><b>Kein Konto</b>Kein Formular, keine Anmeldung, kein Newsletter.</div></div>
 <h2>1. Verantwortlicher</h2>
@@ -65,15 +65,15 @@ PAGES = {
 <ul><li>IP-Adresse</li><li>Datum und Uhrzeit des Zugriffs</li><li>aufgerufene Seite und zuvor besuchte Seite</li><li>Browser und Betriebssystem</li></ul>
 <p>Ich selbst habe keinen Zugriff auf diese Protokolle und werte sie nicht aus. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO; das berechtigte Interesse liegt im sicheren und zuverlässigen Betrieb der Webseite.</p>
 <p>Dabei können Daten in die USA übermittelt werden. GitHub ist nach eigenen Angaben nach dem EU-US Data Privacy Framework zertifiziert. Einzelheiten stehen in der <a href="{GITHUB_PRIVACY}">Datenschutzerklärung von GitHub</a>.</p>
-<p>Um die aktuellen Versionsnummern anzuzeigen, fragt die Startseite bei der Schnittstelle von GitHub (api.github.com) nach den veröffentlichten Versionen von SmartLists und SmartDiscounts. Dabei erhält GitHub wie beim Aufruf der Seite deine IP-Adresse; es werden keine weiteren Daten übertragen. Die Antwort merkt sich dein Browser für eine Stunde im Sitzungsspeicher.</p>
+<p>Um die aktuellen Versionsnummern anzuzeigen, fragt die Startseite bei der Schnittstelle von GitHub (api.github.com) nach den veröffentlichten Versionen von SmartLists, SmartDiscounts und SmartOffers. Dabei erhält GitHub wie beim Aufruf der Seite deine IP-Adresse; es werden keine weiteren Daten übertragen. Die Antwort merkt sich dein Browser für eine Stunde im Sitzungsspeicher.</p>
 <h2>3. Speicherung im Browser</h2>
 <p>Die Webseite merkt sich die gewählte Sprache im lokalen Speicher deines Browsers. Dieser Wert bleibt auf deinem Gerät, wird nicht an mich übertragen und lässt sich über die Browser-Einstellungen löschen. Eine Einwilligung ist dafür nicht erforderlich, weil die Speicherung für die gewünschte Funktion nötig ist (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
 <h2>4. Vorführung der Karten</h2>
 <p>Die Karten auf dieser Webseite laufen vollständig in deinem Browser und arbeiten mit Beispieldaten. Es werden keine Eingaben übertragen.</p>
 <h2>5. Links zu anderen Webseiten</h2>
 <p>Diese Webseite verweist unter anderem auf GitHub und auf my.home-assistant.io. Erst wenn du einen solchen Link anklickst, werden Daten an den jeweiligen Anbieter übertragen. Dort gelten dessen Datenschutzbestimmungen.</p>
-<h2>6. SmartLists und SmartDiscounts in Home Assistant</h2>
-<p>Die Integration SmartLists und die Karte SmartDiscounts laufen ausschließlich in deinem eigenen Home Assistant. Ich erhalte davon keine Daten. Das Nachschlagen von Produkten im Internet ist ausgeschaltet, bis du es selbst einschaltest und einen Dienst auswählst.</p>
+<h2>6. SmartLists, SmartDiscounts und SmartOffers in Home Assistant</h2>
+<p>Die Integrationen SmartLists und SmartOffers und die Karte SmartDiscounts laufen ausschließlich in deinem eigenen Home Assistant. Ich erhalte davon keine Daten. SmartOffers fragt die Angebote direkt bei den Händlern ab, die du einrichtest; dabei erhalten diese die IP-Adresse deines Home Assistant. Das Nachschlagen von Produkten im Internet ist ausgeschaltet, bis du es selbst einschaltest und einen Dienst auswählst.</p>
 <p>„Fehler melden“ in SmartLists sendet nichts von selbst. Der Bericht nennt die Version und, wo der Fehler aufgetreten ist – keine Listen, Einträge, Notizen oder Namen von Entitäten, solange du das nicht für diesen einen Bericht ausdrücklich erlaubst. Du kopierst ihn oder öffnest damit GitHub und sendest ihn dort selbst ab; er ist dann öffentlich sichtbar.</p>
 <h2>7. App SmartLists Go</h2>
 <p>Die App speichert Listen, Notizen und Einstellungen auf deinem Gerät. Verbindest du sie mit Home Assistant, tauscht sie Daten nur mit den Adressen aus, die du einträgst. Es gibt kein Konto bei mir, keine Auswertung der Nutzung und keine Werbung.</p>
@@ -105,7 +105,7 @@ PAGES = {
 <h2>Consumer dispute resolution</h2>
 <p>I am neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.</p>
 <h2>Note</h2>
-<p>SmartLists, SmartDiscounts and SmartLists Go are private, free projects and are not affiliated with Home Assistant or the Open Home Foundation.</p>""",
+<p>SmartLists, SmartDiscounts, SmartOffers and SmartLists Go are private, free projects and are not affiliated with Home Assistant or the Open Home Foundation.</p>""",
         "privacy_body": f"""<h1>Privacy policy</h1><p class="lead">As of November 2026 · The German version is the authoritative one.</p>
 <div class="short"><div><b>No cookies</b>This website sets no cookies.</div><div><b>No tracking</b>No statistics, no advertising, no embedded services.</div><div><b>No account</b>No form, no sign-in, no newsletter.</div></div>
 <h2>1. Controller</h2>
@@ -115,15 +115,15 @@ PAGES = {
 <ul><li>IP address</li><li>date and time of access</li><li>page requested and page visited before</li><li>browser and operating system</li></ul>
 <p>I have no access to these logs and do not evaluate them. The legal basis is Art. 6(1)(f) GDPR; the legitimate interest is the secure and reliable operation of the website.</p>
 <p>Data may be transferred to the USA. According to its own statement, GitHub is certified under the EU-US Data Privacy Framework. Details are in <a href="{GITHUB_PRIVACY}">GitHub's privacy statement</a>.</p>
-<p>To show the current version numbers, the home page asks GitHub's interface (api.github.com) for the published versions of SmartLists and SmartDiscounts. As when loading the page, GitHub receives your IP address; no other data is sent. Your browser keeps the answer for one hour in its session storage.</p>
+<p>To show the current version numbers, the home page asks GitHub's interface (api.github.com) for the published versions of SmartLists, SmartDiscounts and SmartOffers. As when loading the page, GitHub receives your IP address; no other data is sent. Your browser keeps the answer for one hour in its session storage.</p>
 <h2>3. Storage in the browser</h2>
 <p>The website remembers the chosen language in your browser's local storage. This value stays on your device, is not transferred to me and can be deleted in the browser settings. No consent is required because the storage is necessary for the function you asked for (§ 25(2) no. 2 TDDDG).</p>
 <h2>4. Demonstration of the cards</h2>
 <p>The cards on this website run entirely in your browser and work with sample data. No input is transferred.</p>
 <h2>5. Links to other websites</h2>
 <p>This website links to GitHub and my.home-assistant.io, among others. Data is transferred to the respective provider only when you click such a link. Their privacy rules apply there.</p>
-<h2>6. SmartLists and SmartDiscounts in Home Assistant</h2>
-<p>The SmartLists integration and the SmartDiscounts card run exclusively in your own Home Assistant. I receive no data from them. Looking up products on the internet is switched off until you switch it on yourself and choose a service.</p>
+<h2>6. SmartLists, SmartDiscounts and SmartOffers in Home Assistant</h2>
+<p>The SmartLists and SmartOffers integrations and the SmartDiscounts card run exclusively in your own Home Assistant. I receive no data from them. SmartOffers requests the offers directly from the retailers you set up; they receive the IP address of your Home Assistant. Looking up products on the internet is switched off until you switch it on yourself and choose a service.</p>
 <p>"Report a problem" in SmartLists sends nothing on its own. The report names the version and where the problem occurred – no lists, items, notes or entity names unless you explicitly allow that for this one report. You copy it or open GitHub with it and send it there yourself; it is then publicly visible.</p>
 <h2>7. The app SmartLists Go</h2>
 <p>The app stores lists, notes and settings on your device. If you connect it to Home Assistant, it exchanges data only with the addresses you enter. There is no account with me, no usage analysis and no advertising.</p>

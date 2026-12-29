@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0D47A1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A2552" media="(prefers-color-scheme: dark)">
 <title>SmartLists – listes de courses pour Home Assistant</title>
-<meta name="description" content="SmartLists : des listes de courses pour Home Assistant – une intégration HACS avec catégories, mode courses, offres et partage par lien. Avec la carte d'offres SmartDiscounts et l'app HA SmartLists Go pour Android.">
+<meta name="description" content="SmartLists : des listes de courses pour Home Assistant – une intégration avec catégories, mode courses, promos et partage par lien. En plus, la carte des promos SmartDiscounts et l'intégration de promos SmartOffers.">
 <meta name="robots" content="index, follow">
 <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="../assets/icon-192.png" sizes="192x192" type="image/png">
@@ -17,25 +17,11 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SmartLists">
 <meta property="og:title" content="SmartLists – listes de courses pour Home Assistant">
-<meta property="og:description" content="Listes de courses pour Home Assistant : intégration, carte d'offres et app. Gratuit, sans cloud.">
+<meta property="og:description" content="Listes de courses et promos pour Home Assistant : intégration, carte des promos et prospectus. Gratuit, sans cloud.">
 <meta property="og:image" content="https://ha-smartlists.com/assets/icon.png">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SmartLists","applicationCategory":"LifestyleApplication","operatingSystem":"Home Assistant","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"url":"https://ha-smartlists.com/","license":"https://opensource.org/license/mit"}</script>
-<script>
-  // Sprache automatisch: auf der (deutschen) Startseite sofort – noch bevor etwas angezeigt wird – in die Sprache
-  // wechseln, die im Sprachmenü gewählt wurde, sonst in die erste passende Sprache des Browsers (sonst Englisch).
-  (function () {
-    if (document.documentElement.lang !== "de") return;
-    var langs = ["de", "en", "fr", "es", "it", "pl"], want = null;
-    try { want = localStorage.getItem("smartlists-site-lang"); } catch (e) {}
-    if (langs.indexOf(want) < 0) {
-      want = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"])
-        .map(function (l) { return String(l).slice(0, 2).toLowerCase(); })
-        .filter(function (l) { return langs.indexOf(l) >= 0; })[0] || "en";
-    }
-    if (want !== "de") location.replace(want + "/" + location.search + location.hash);
-  })();
-</script>
+
 <link rel="alternate" hreflang="de" href="https://ha-smartlists.com/">
 <link rel="alternate" hreflang="en" href="https://ha-smartlists.com/en/">
 <link rel="alternate" hreflang="fr" href="https://ha-smartlists.com/fr/">
@@ -443,6 +429,41 @@
     header, .final-cta, .thanks { background: linear-gradient(135deg, #12508F 0%, #0A2E63 100%); }
     nav { background: rgba(10, 37, 82, 0.96); }
   }
+
+  body[data-product="offers"] .panel.offers { display: block; }
+  body:not([data-product="offers"]) .only-offers { display: none; }
+  /* SmartOffers als Quelle */
+  .src-card { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 26px; align-items: center; background: var(--card-bg); border: 2px solid var(--link); border-radius: 20px; padding: 26px 28px; box-shadow: 0 10px 30px var(--shadow); }
+  .src-card .tag { display: inline-block; background: var(--link); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; border-radius: 999px; padding: 4px 10px; margin-bottom: 10px; }
+  .src-card h3 { margin: 0 0 8px; font-size: 24px; color: var(--soft-ink); }
+  .src-card p { margin: 0 0 12px; color: var(--ink); font-size: 15.5px; }
+  .src-card .markets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; }
+  .src-card .markets span { background: var(--soft); color: var(--soft-ink); border-radius: 999px; padding: 4px 11px; font-size: 13.5px; font-weight: 700; }
+  .src-card .markets span.plan { opacity: .6; font-weight: 600; }
+  .src-card img { width: 100%; border-radius: 14px; border: 1px solid var(--border); display: block; }
+  .src-card .download-btn { font-size: 15px; padding: 10px 20px; }
+  .alt-src { display: flex; gap: 12px; align-items: center; margin: 14px 4px 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .alt-src .rdot { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--soft); flex: none; font-size: 15px; }
+  .alt-src a { color: var(--link); font-weight: 600; }
+  .alt-src code { font-size: 12.5px; background: var(--soft); border-radius: 5px; padding: 0 5px; }
+  .markets { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; font-size: 15px; }
+  .markets th, .markets td { padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .markets tr:last-child td { border-bottom: 0; }
+  .markets th { background: var(--soft); color: var(--soft-ink); font-size: 13px; text-transform: uppercase; letter-spacing: .6px; }
+  .markets td small { display: block; color: var(--muted); font-size: 13px; }
+  .markets .ok { color: var(--green); font-weight: 700; white-space: nowrap; } .markets .pl { color: var(--muted); white-space: nowrap; }
+  .shots2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; align-items: start; }
+  .shots2 figure { margin: 0; background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+  .shots2 img { width: 100%; height: auto; border-radius: 10px; display: block; }
+  .shots2 figcaption { color: var(--muted); font-size: 13.5px; margin-top: 8px; text-align: center; }
+  .note-box { border: 1px solid var(--border); background: var(--soft); color: var(--soft-ink); border-radius: 14px; padding: 14px 18px; font-size: 14.5px; margin-top: 26px; }
+  @media (max-width: 760px) { .src-card { grid-template-columns: 1fr; } }
+
+  /* SmartLists Go vorerst ausgeblendet: data-go entfernen, um es wieder zu zeigen */
+  [data-go] { display: none !important; }
+  .compare.wide.nogo { min-width: 640px; }
+  .compare.wide.nogo th:nth-child(n+4), .compare.wide.nogo td:nth-child(n+4) { display: none; }
+  .compare.wide.nogo tr.grp td { display: table-cell; }
 </style>
 </head>
 <body data-product="hacs">
@@ -451,8 +472,9 @@
   <a class="brand" href="./"><img src="../assets/icon.png" alt="">SmartLists</a>
   <div class="switch" role="tablist" aria-label="Choisir le produit">
     <button type="button" role="tab" data-product="hacs" aria-selected="true"><img class="pi" src="../assets/icon.png" alt="">SmartLists</button>
-    <button type="button" role="tab" data-product="card" aria-selected="false">🏷️ SmartDiscounts<small>NOUVEAU</small></button>
-    <button type="button" role="tab" data-product="app" aria-selected="false"><img class="pi" src="../assets/app-icon.png" alt="">SmartLists Go</button>
+    <button type="button" role="tab" data-product="card" aria-selected="false">🏷️ SmartDiscounts</button>
+    <button type="button" role="tab" data-product="offers" aria-selected="false"><img class="pi" src="../assets/offers/icon.png?v=0b487e8f" alt="">SmartOffers<small>NOUVEAU</small></button>
+    <button type="button" role="tab" data-go="1" data-product="app" aria-selected="false"><img class="pi" src="../assets/app-icon.png" alt="">SmartLists Go</button>
   </div>
   <div class="right">
     <select class="lang" aria-label="Langue">
@@ -465,6 +487,7 @@
     </select>
     <a class="cta only-hacs" href="https://github.com/m3m0rex/ha_smartlists">GitHub</a>
     <a class="cta only-card" href="https://github.com/m3m0rex/ha_smartdiscounts-card">GitHub</a>
+    <a class="cta only-offers" href="https://github.com/m3m0rex/ha_smartoffers">GitHub</a>
     <span class="cta only-app disabled" aria-disabled="true" title="Pas encore publiée">Download</span>
   </div>
 </nav>
@@ -472,17 +495,17 @@
 <!-- =====================================================================
      HACS-Integration
      ===================================================================== -->
-<section class="panel hacs" aria-label="Intégration HACS">
+<section class="panel hacs" aria-label="Intégration SmartLists">
   <header>
     <div class="logo"><img src="../assets/icon.png" alt=""></div>
     <div class="kicker">Intégration pour Home Assistant</div>
     <h1>SmartLists pour Home Assistant</h1>
     <p class="tagline"><code>Lait 2 l 1,19€ @REWE *Anna #bio</code> – tape-le et SmartLists reconnaît quantité, prix, magasin, personne et catégorie et range l'article comme en magasin. Directement dans Home Assistant, sans cloud.</p>
     <div class="btn-row">
-      <a class="download-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=m3m0rex&amp;repository=ha_smartlists&amp;category=integration">⬇️ Ouvrir dans HACS</a>
+      <a class="download-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=m3m0rex&amp;repository=ha_smartlists&amp;category=integration">⬇️ Ouvrir dans le Marketplace</a>
       <a class="download-btn ghost" href="https://github.com/m3m0rex/ha_smartlists">GitHub &amp; doc</a>
     </div>
-    <div class="download-sub">Gratuit · open source (MIT) · Home Assistant 2025.3 ou plus récent · 6 langues</div>
+    <div class="download-sub">Gratuit · open source (MIT) · Home Assistant 2025.3 ou plus récent · 7 langues</div>
     <div class="ver" data-ver="smartlists" hidden><a href="#" rel="noopener">Version actuelle <b></b></a> <a class="beta" href="#" rel="noopener" hidden>Beta <b></b></a></div>
   </header>
 
@@ -491,7 +514,7 @@
       <h2>Ce qu’il te faut</h2>
       <ul>
         <li>Home Assistant 2025.3 ou plus récent</li>
-        <li>HACS</li>
+        <li>Marketplace – intégré depuis Home Assistant 2026.11 (HACS avant)</li>
         <li class="opt">Pour les promos en plus : SmartDiscounts et des capteurs de promos</li>
       </ul>
     </div>
@@ -603,7 +626,7 @@
       <div class="feature">
         <div class="icon">🗂️</div>
         <h3>Trié comme en magasin</h3>
-        <p>Listes de mots en six langues, corrections mémorisées et ordre des rayons par magasin. Désactivable par liste.</p>
+        <p>Des listes de mots en sept langues, des corrections mémorisées et un ordre des rayons par magasin et par enseigne. Désactivable par liste.</p>
       </div>
       <div class="feature">
         <div class="icon">💡</div>
@@ -715,7 +738,7 @@
       <div class="icon-big">🏷️</div>
       <div>
         <h3>Avec la carte des promos</h3>
-        <p>SmartDiscounts est un projet à part, installé séparément via HACS. Elle montre quels articles de ta liste sont en promo en ce moment – et ce qui arrive la semaine prochaine.</p>
+        <p>SmartDiscounts est un projet à part, installé séparément depuis le Marketplace. Elle montre quels articles de ta liste sont en promo en ce moment – et ce qui arrive la semaine prochaine.</p>
         <p class="cross" style="text-align:left;margin-top:8px"><a data-goto="card">Vers la carte des promos →</a></p>
       </div>
     </div>
@@ -739,13 +762,13 @@
     <div class="steps">
       <div class="step">
         <div class="num">1</div>
-        <h4>Ajouter dans HACS</h4>
-        <p>Cherche « SmartLists » dans HACS – l’intégration fait partie du catalogue par défaut de HACS. Le bouton « Ouvrir dans HACS » ci-dessus y mène directement.</p>
+        <h4>Installer depuis le Marketplace</h4>
+        <p>Paramètres → Marketplace → cherche « SmartLists » et installe – ou utilise « Ouvrir dans le Marketplace » en haut. Avant Home Assistant 2026.11 : dans HACS.</p>
       </div>
       <div class="step">
         <div class="num">2</div>
-        <h4>Télécharger &amp; redémarrer</h4>
-        <p>Télécharger « SmartLists » et redémarrer Home Assistant.</p>
+        <h4>Redémarrer</h4>
+        <p>Redémarre Home Assistant après l'installation – le Marketplace te le rappelle.</p>
       </div>
       <div class="step">
         <div class="num">3</div>
@@ -763,11 +786,11 @@
       <h2>Prêt pour de meilleures listes de courses ?</h2>
       <p>Gratuit et open source. Fonctionne entièrement dans ton Home Assistant.</p>
       <div class="btn-row">
-        <a class="download-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=m3m0rex&amp;repository=ha_smartlists&amp;category=integration">⬇️ Ouvrir dans HACS</a>
+        <a class="download-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=m3m0rex&amp;repository=ha_smartlists&amp;category=integration">⬇️ Ouvrir dans le Marketplace</a>
         <a class="download-btn ghost" href="https://github.com/m3m0rex/ha_smartlists/wiki">📖 Documentation</a>
       </div>
     </div>
-    <p class="cross">Plutôt une app dédiée avec listes locales et widget ? <a data-goto="app">Vers SmartLists Go →</a></p>
+    <p class="cross" data-go="1">Plutôt une app dédiée avec listes locales et widget ? <a data-goto="app">Vers SmartLists Go →</a></p>
   </main>
 </section>
 
@@ -781,7 +804,7 @@
     <h1>SmartDiscounts</h1>
     <p class="tagline">Les promos de tes supermarchés, rapprochées de ta liste de courses : tu vois ce qui est en promo maintenant, ce qui est déjà sur ta liste – et ce qui arrive la semaine prochaine.</p>
     <div class="btn-row">
-      <a class="download-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=m3m0rex&amp;repository=ha_smartdiscounts-card&amp;category=plugin">⬇️ Ouvrir dans HACS</a>
+      <a class="download-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=m3m0rex&amp;repository=ha_smartdiscounts-card&amp;category=plugin">⬇️ Ouvrir dans le Marketplace</a>
       <a class="download-btn ghost" href="https://github.com/m3m0rex/ha_smartdiscounts-card">GitHub &amp; doc</a>
     </div>
     <div class="download-sub">Gratuit · open source (MIT) · ne nécessite que des capteurs de promos · fonctionne avec ou sans SmartLists</div>
@@ -793,8 +816,8 @@
       <h2>Ce qu’il te faut</h2>
       <ul>
         <li>Home Assistant 2024.9 ou plus récent</li>
-        <li>HACS</li>
-        <li>Au moins un capteur de promos, p. ex. des intégrations de FaserF</li>
+        <li>Marketplace – intégré depuis Home Assistant 2026.11 (HACS avant)</li>
+        <li>Capteurs de promos – le plus simple avec <a data-goto="offers" href="#offers">SmartOffers</a> (dix enseignes, d'ALDI à REWE)</li>
         <li class="opt">SmartLists n’est pas nécessaire – avec SmartLists, la promo apparaît en badge sur l’article</li>
       </ul>
     </div>
@@ -833,7 +856,7 @@
       <div class="feature">
         <div class="icon">🔌</div>
         <h3>Tes capteurs</h3>
-        <p>Reconnaît d'elle-même les capteurs de promos, p. ex. ceux des intégrations recommandées de FaserF. Tes propres capteurs REST ou template s'associent champ par champ.</p>
+        <p>La carte reconnaît les capteurs de SmartOffers avec <code>auto</code> d'elle-même – pour tous les magasins, sans association. Tes propres capteurs REST ou template s'associent champ par champ.</p>
       </div>
     </div>
 
@@ -881,37 +904,34 @@ all_view: list</pre>
       </div>
     </div>
 
-    <h2 class="section-title">Intégrations recommandées</h2>
-    <div class="thanks">
-      <div class="tbig">🙏</div>
-      <div class="ttxt">
-        <h3>Merci, FaserF !</h3>
-        <p>La carte n'apporte pas elle-même de données de promos – elle affiche ce que fournissent les capteurs de ton Home Assistant. Pour cela, nous recommandons les intégrations de FaserF.</p>
+    <h2 class="section-title">D'où viennent les promos ?</h2>
+    <p class="lead">La carte n'apporte pas elle-même de données de promos – elle affiche ce que fournissent les capteurs de ton Home Assistant.</p>
+    <div>
+    <div class="src-card">
+      <div>
+        <span class="tag">Fait pour aller avec</span>
+        <h3><img src="../assets/offers/icon.png?v=0b487e8f" alt="" width="26" height="26" style="width:26px;height:26px;border-radius:7px;vertical-align:-5px;margin-right:6px">SmartOffers</h3>
+        <p>Notre propre intégration pour les promos de supermarché de dix enseignes : prospectus, promos de cette semaine et de la suivante et prix avec app ou carte de fidélité – tout au même format, que SmartDiscounts lit sans réglage.</p>
+        <div class="markets"><span>ALDI Nord</span><span>ALDI SÜD</span><span>denns BioMarkt</span><span>EDEKA</span><span>GLOBUS</span><span>Kaufland</span><span>Lidl</span><span>NORMA</span><span>PENNY</span><span>REWE</span></div>
+        <div class="btn-row" style="justify-content:flex-start;margin:0"><a class="download-btn" data-goto="offers" href="#offers" style="background:var(--link);color:#fff">Vers SmartOffers →</a><a class="download-btn ghost" href="https://github.com/m3m0rex/ha_smartoffers" style="color:var(--link);border-color:var(--link)">GitHub</a></div>
       </div>
-      <div class="tbtn"><a class="download-btn" href="https://hassio-addons.fabiseitz.de/">Tous les projets de FaserF</a><a class="download-btn ghost" href="https://github.com/FaserF">GitHub</a></div>
+      <img src="../assets/offers/card-offers.png?v=ce14647f" alt="Carte SmartOffers avec des promos">
     </div>
-    <div class="rec-grid">
-      <a class="rec wide" href="https://github.com/FaserF/ha-grocery-deals"><span class="rdot">🏷️</span><span><b>Grocery Deals <code>ha-grocery-deals</code></b><span class="rp">Comparaison de prix entre plusieurs magasins – regroupe les intégrations des magasins et affiche le meilleur prix par mot-clé.</span></span></a>
-      <a class="rec" href="https://github.com/FaserF/ha-rewe"><span class="rdot">🔴</span><span><b>REWE <code>ha-rewe</code></b><span class="rp">Promos de la semaine, points bonus et remises.</span></span></a>
-      <a class="rec" href="https://github.com/FaserF/ha-edeka"><span class="rdot">🟡</span><span><b>EDEKA <code>ha-edeka</code></b><span class="rp">Promos de la semaine, remises et carte PAYBACK.</span></span></a>
-      <a class="rec" href="https://github.com/FaserF/ha-lidl"><span class="rdot">🔵</span><span><b>Lidl <code>ha-lidl</code></b><span class="rp">Lidl Plus : promos de la semaine, coupons et tickets de caisse numériques.</span></span></a>
-      <a class="rec" href="https://github.com/FaserF/ha-aldi"><span class="rdot">⚪</span><span><b>ALDI <code>ha-aldi</code></b><span class="rp">ALDI Süd et ALDI Nord : prospectus de la semaine.</span></span></a>
-      <a class="rec" href="https://github.com/FaserF/ha-norma"><span class="rdot">🔴</span><span><b>Norma <code>ha-norma</code></b><span class="rp">Promos de la semaine et prospectus.</span></span></a>
-      <a class="rec soon" href="https://github.com/FaserF/ha-penny"><span class="rdot">🔴</span><span><b>PENNY <code>ha-penny</code></b><span class="rp">Tickets de caisse numériques (eBons) et points de fidélité.</span><span class="rp">Pas encore de promos de prospectus.</span></span></a>
+    <div class="alt-src"><span class="rdot">🏷️</span><span>Possible aussi : <a href="https://github.com/FaserF/ha-grocery-deals">Grocery Hub</a> <code>ha-grocery-deals</code> – une intégration pour plusieurs magasins. Ou ton propre capteur REST, template ou scrape.</span></div>
     </div>
-    <p class="lead" style="margin-top:14px">SmartLists et la SmartDiscounts sont des projets indépendants, sans lien avec FaserF ni avec les magasins cités.</p>
+    <p class="lead" style="margin-top:14px">SmartLists, SmartDiscounts et SmartOffers sont des projets indépendants, sans lien avec les magasins cités.</p>
 
     <h2 class="section-title">Installation</h2>
     <div class="steps">
       <div class="step">
         <div class="num">1</div>
-        <h4>Configurer les capteurs de promos</h4>
-        <p>Par exemple une des intégrations recommandées de FaserF – ou ton propre capteur.</p>
+        <h4>Configurer les promos</h4>
+        <p>Le plus simple avec <a data-goto="offers" href="#offers">SmartOffers</a> – ou ton propre capteur.</p>
       </div>
       <div class="step">
         <div class="num">2</div>
-        <h4>Ajouter dans HACS</h4>
-        <p>Cherche « SmartDiscounts » dans HACS – la carte fait partie du catalogue par défaut de HACS. Le bouton « Ouvrir dans HACS » ci-dessus y mène directement.</p>
+        <h4>Installer depuis le Marketplace</h4>
+        <p>Paramètres → Marketplace → cherche « SmartDiscounts » et installe – ou utilise « Ouvrir dans le Marketplace » en haut. Avant Home Assistant 2026.11 : dans HACS.</p>
       </div>
       <div class="step">
         <div class="num">3</div>
@@ -924,11 +944,11 @@ all_view: list</pre>
       <h2>Ne rate plus aucune promo</h2>
       <p>Gratuit et open source. Fonctionne entièrement dans ton Home Assistant.</p>
       <div class="btn-row">
-        <a class="download-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=m3m0rex&amp;repository=ha_smartdiscounts-card&amp;category=plugin">⬇️ Ouvrir dans HACS</a>
+        <a class="download-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=m3m0rex&amp;repository=ha_smartdiscounts-card&amp;category=plugin">⬇️ Ouvrir dans le Marketplace</a>
         <a class="download-btn ghost" href="https://github.com/m3m0rex/ha_smartdiscounts-card">📖 Documentation</a>
       </div>
     </div>
-    <div class="callout">
+    <div class="callout" data-go="1">
       <div class="icon-big">📱</div>
       <div>
         <h3>Dans SmartLists Go</h3>
@@ -940,10 +960,114 @@ all_view: list</pre>
   </main>
 </section>
 
+
+<!-- =====================================================================
+     SmartOffers
+     ===================================================================== -->
+<section class="panel offers" aria-label="SmartOffers">
+  <header>
+    <div class="logo"><img src="../assets/offers/icon.png?v=0b487e8f" alt="" width="56" height="56" style="width:56px;height:56px;border-radius:14px"></div>
+    <div class="kicker">Intégration pour Home Assistant · fournit les promos</div>
+    <h1>SmartOffers</h1>
+    <p class="tagline">Promos de supermarché, prospectus et prix fidélité de dix enseignes dans Home Assistant – tous au même format. La carte fournie affiche les prospectus à feuilleter, cherche dans les promos et les ajoute à ta liste de courses.</p>
+    <div class="btn-row">
+      <a class="download-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=m3m0rex&amp;repository=ha_smartoffers&amp;category=integration">⬇️ Ouvrir dans le Marketplace</a>
+      <a class="download-btn ghost" href="https://github.com/m3m0rex/ha_smartoffers">GitHub &amp; doc</a>
+    </div>
+    <div class="ver" data-ver="smartoffers" hidden><a href="#" rel="noopener">Version actuelle <b></b></a> <a class="beta" href="#" rel="noopener" hidden>Beta <b></b></a></div>
+    <div class="download-sub">Gratuit · open source (MIT) · pas encore au catalogue – le bouton l'ajoute au Marketplace en un clic · Home Assistant 2026.10 ou plus récent</div>
+  </header>
+
+  <main>
+    <div class="need">
+      <h2>Ce qu’il te faut</h2>
+      <ul>
+        <li>Home Assistant 2026.10 ou plus récent</li>
+        <li>Marketplace – intégré depuis Home Assistant 2026.11 (HACS avant)</li>
+        <li>Rien d'autre pour la plupart des enseignes – pour REWE ton propre certificat client</li>
+        <li class="opt">SmartDiscounts et SmartLists ne sont pas nécessaires – l'intégration apporte sa propre carte</li>
+      </ul>
+    </div>
+
+    <h2 class="section-title">Enseignes prises en charge</h2>
+    <p class="lead">Dix enseignes, chaque magasin a sa propre entrée et son propre appareil. Pour EDEKA, GLOBUS, Kaufland et REWE, tu peux ajouter plusieurs magasins.</p>
+    <div style="overflow-x:auto">
+    <table class="markets">
+      <tr><th>Enseigne</th><th>Configuration</th><th>Prospectus</th><th>Semaine prochaine</th><th>Horaires</th><th>Prix fidélité</th></tr>
+      <tr><td><b>ALDI Nord</b></td><td>immédiat</td><td class="ok">✓</td><td class="ok">✓</td><td class="pl">–</td><td class="pl">–</td></tr>
+      <tr><td><b>ALDI SÜD</b></td><td>immédiat</td><td class="ok">✓</td><td>prospectus seulement</td><td class="pl">–</td><td class="pl">–</td></tr>
+      <tr><td><b>denns BioMarkt</b></td><td>immédiat</td><td class="pl">–</td><td class="ok">✓</td><td class="pl">–</td><td>App</td></tr>
+      <tr><td><b>EDEKA</b></td><td>chercher le magasin</td><td class="pl">–</td><td class="pl">–</td><td class="ok">✓</td><td>App</td></tr>
+      <tr><td><b>GLOBUS</b></td><td>choisir l'hypermarché</td><td class="ok">✓</td><td>dès jeudi</td><td class="pl">–</td><td>mein GLOBUS</td></tr>
+      <tr><td><b>Kaufland</b></td><td>chercher la filiale</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td>Kaufland Card</td></tr>
+      <tr><td><b>Lidl</b></td><td>immédiat</td><td class="ok">✓</td><td class="ok">✓</td><td class="pl">–</td><td class="pl">–</td></tr>
+      <tr><td><b>NORMA</b></td><td>immédiat</td><td class="pl">–</td><td class="ok">✓</td><td class="pl">–</td><td>App</td></tr>
+      <tr><td><b>PENNY</b></td><td>immédiat</td><td class="pl">–</td><td>dès sa publication</td><td class="pl">–</td><td>App</td></tr>
+      <tr><td><b>REWE</b></td><td>certificat requis</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td>REWE Bonus</td></tr>
+    </table>
+    </div>
+    <p class="lead" style="margin-top:10px;font-size:14px">« Immédiat » signifie des promos nationales sans choix de filiale ; certaines filiales peuvent différer. Netto Marken-Discount refuse les requêtes de Home Assistant et n'est donc pas pris en charge.</p>
+
+    <h2 class="section-title">Ce que fait l'intégration</h2>
+    <div class="grid">
+      <div class="feature"><div class="icon">📰</div><h3>Un prospectus à feuilleter</h3><p>Pour ALDI Nord, ALDI SÜD, GLOBUS, Kaufland, Lidl et REWE – cette semaine et la suivante. Un appui ouvre la page en plein écran, un autre l'agrandit.</p></div>
+      <div class="feature"><div class="icon">🔎</div><h3>Recherche sur tous les magasins</h3><p>Les promos de tous les magasins ensemble, avec filtres, catégories et tri par prix ou remise – en tuiles, en liste ou en rangée à faire défiler. Un ＋ ajoute une promo à ta liste.</p></div>
+      <div class="feature"><div class="icon">💳</div><h3>Prix fidélité</h3><p>Les prix avec l'app, la Kaufland Card ou mein GLOBUS apparaissent comme « 2,99 € avec l'app », avec l'ancien prix et la remise. Les actions bonus ont leur propre capteur.</p></div>
+      <div class="feature"><div class="icon">⭐</div><h3>À surveiller</h3><p>Un capteur par terme avec le prix le plus bas – et s'il est en promo cette semaine ou la suivante. Idéal pour une notification dès que le beurre est bon marché.</p></div>
+      <div class="feature"><div class="icon">🎁</div><h3>REWE Bonus</h3><p>Solde, bonus cumulé et coupons utilisés à partir de tes eBons (PDF) – sans certificat ni connexion.</p></div>
+      <div class="feature"><div class="icon">🏪</div><h3>Magasin et rappels</h3><p>Horaires en « ouvert / fermé » pour EDEKA, Kaufland et REWE, plus les rappels de produits actuels de REWE.</p></div>
+    </div>
+
+    <h2 class="section-title">À quoi ça ressemble</h2>
+    <p class="lead">Captures d'écran de Home Assistant avec des données d'exemple.</p>
+    <div class="shots2">
+      <figure><img src="../assets/offers/card-leaflet.png?v=efcdf59a" alt="Un prospectus à feuilleter"><figcaption>Un prospectus à feuilleter</figcaption></figure>
+      <figure><img src="../assets/offers/card-offers.png?v=ce14647f" alt="Promos avec prix fidélité"><figcaption>Promos avec prix fidélité</figcaption></figure>
+      <figure><img src="../assets/offers/card-list.png?v=c8b4b3b0" alt="Liste de suivi sur tous les magasins"><figcaption>Liste de suivi sur tous les magasins, les moins chers d'abord</figcaption></figure>
+      <figure><img src="../assets/offers/card-bonus.png?v=953e3404" alt="REWE Bonus"><figcaption>REWE Bonus : solde et achats</figcaption></figure>
+    </div>
+
+    <div class="callout">
+      <div class="icon-big">🏷️</div>
+      <div>
+        <h3>Avec SmartDiscounts</h3>
+        <p>SmartDiscounts trouve les capteurs de tous les magasins avec <code>sources: [auto]</code> d'elle-même – tous les magasins dans une carte, comparés à ta liste de courses, avec liste de suivi et historique des prix.</p>
+        <p class="cross" style="text-align:left;margin-top:8px"><a data-goto="card">Vers SmartDiscounts →</a></p>
+      </div>
+    </div>
+
+    <h2 class="section-title">Installation</h2>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h4>Ouvrir dans le Marketplace</h4><p>Bouton « Ouvrir dans le Marketplace » : SmartOffers n'est pas encore au catalogue, le Marketplace propose de l'ajouter (connecte GitHub une fois pour cela). À la main : Paramètres → Marketplace → ajouter par lien (en haut à droite), <code>m3m0rex/ha_smartoffers</code>, type Intégration.</p></div>
+      <div class="step"><div class="num">2</div><h4>Installer</h4><p>Choisis « Installer » et redémarre Home Assistant. Jusqu'à Home Assistant 2026.10 : dans HACS comme dépôt personnalisé.</p></div>
+      <div class="step"><div class="num">3</div><h4>Configurer un magasin</h4><p>Paramètres → Appareils et services → Ajouter une intégration → SmartOffers, puis choisis l'enseigne.</p></div>
+    </div>
+
+    <h2 class="section-title">Tout reste chez toi</h2>
+    <div class="grid">
+      <div class="feature"><div class="icon">🔒</div><h3>Uniquement vers l'enseigne</h3><p>Les requêtes ne vont qu'à l'enseigne concernée. Ton navigateur charge les images des prospectus et des produits directement depuis ses serveurs.</p></div>
+      <div class="feature"><div class="icon">🧾</div><h3>Les eBons restent en local</h3><p>Les eBons ne sont lus que dans ton Home Assistant. Les PDF envoyés ne sont pas conservés, seulement le résultat.</p></div>
+      <div class="feature"><div class="icon">🤝</div><h3>Honnête</h3><p>L'intégration ne se fait pas passer pour une app ou un navigateur et ne contourne aucun blocage.</p></div>
+    </div>
+
+    <div class="note-box">⚠️ <b>Non officiel.</b> Ce n'est pas un produit des enseignes citées, ni soutenu ni vérifié par elles. Les interfaces ne sont pas documentées publiquement et peuvent changer à tout moment – à toi de vérifier si leur usage est compatible avec les conditions de chaque enseigne. Tous les prix sans garantie.</div>
+
+    <div class="final-cta">
+      <h2>Les promos de tes magasins dans Home Assistant</h2>
+      <p>Gratuit et open source. Les données restent dans ton Home Assistant.</p>
+      <div class="btn-row">
+        <a class="download-btn" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=m3m0rex&amp;repository=ha_smartoffers&amp;category=integration">⬇️ Ouvrir dans le Marketplace</a>
+        <a class="download-btn ghost" data-goto="card" href="#card">🏷️ SmartDiscounts</a>
+      </div>
+    </div>
+    <p class="cross">Toute la liste de courses dans Home Assistant ? <a data-goto="hacs">Vers SmartLists →</a></p>
+  </main>
+</section>
+
 <!-- =====================================================================
      App
      ===================================================================== -->
-<section class="panel app" aria-label="App">
+<section class="panel app" data-go="1" aria-label="App">
   <header>
     <div class="hero">
       <div>
@@ -1090,16 +1214,16 @@ all_view: list</pre>
       <h2>Encore un peu de patience</h2>
       <p>L’app est en cours de reconstruction. Gratuite, sans connexion, sans cloud obligatoire.</p>
     </div>
-    <p class="cross">Tout directement dans Home Assistant, sans app ? <a data-goto="hacs">Vers l'intégration HACS →</a></p>
+    <p class="cross">Tout directement dans Home Assistant, sans app ? <a data-goto="hacs">Vers l'intégration →</a></p>
   </main>
 </section>
 
 <h2 class="section-title" style="max-width:1180px;margin:8px auto 6px;padding:0 22px">De quoi ai-je besoin pour quoi ?</h2>
-<p class="lead" style="max-width:1180px;margin:0 auto 6px;padding:0 22px">Les fonctions essentielles en un coup d’œil. Home Assistant à gauche, l’app à droite.</p>
+<p class="lead" style="max-width:1180px;margin:0 auto 6px;padding:0 22px">Les fonctions principales en un coup d'œil.</p>
 <div class="cmp-wrap short" id="cmp">
   <div class="cmp-jump"><span>Aller à :</span><button type="button" data-g="listen">Listes</button><button type="button" data-g="teilen">Partage</button><button type="button" data-g="angebote">Promos</button><button type="button" data-g="notizen">Notes et sécurité</button><button type="button" data-g="sonstiges">Divers</button><button type="button" class="all" data-cmp-toggle><span class="when-short">Tout afficher</span><span class="when-open">Afficher moins</span></button></div>
   <div class="cmp-scroll">
-  <table class="compare wide">
+  <table class="compare wide nogo">
     <tr><th></th><th><span class="n"><img class="pi" src="../assets/icon.png" alt="">SmartLists</span><small>dans Home Assistant</small></th><th><span class="n">🏷️ SmartDiscounts</span><small>dans Home Assistant, sans SmartLists</small></th><th class="app"><span class="n"><img class="pi" src="../assets/app-icon.png" alt="">SmartLists Go</span><small>uniquement sur l’appareil</small></th><th><span class="n"><img class="pi" src="../assets/app-icon.png" alt="">SmartLists Go</span><small>avec Home Assistant</small></th><th><span class="n"><img class="pi" src="../assets/app-icon.png" alt="">SmartLists Go</span><small>avec SmartLists</small></th></tr>
     <tr class="grp" id="cmp-listen"><td colspan="6">Listes</td></tr>
     <tr class="key"><td>Créer, cocher et trier des listes</td><td><b class="yes">✓</b></td><td><span class="no">–</span></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td></tr>
@@ -1112,31 +1236,32 @@ all_view: list</pre>
     <tr class="key"><td>La même liste sur plusieurs appareils</td><td><b class="yes">✓</b></td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td></tr>
     <tr class="more"><td>Listes par personne, droits</td><td><b class="yes">✓</b></td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><b class="yes">✓</b></td></tr>
     <tr class="more"><td>Partage par lien, sans compte</td><td><b class="yes">✓</b></td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><span class="no">–</span></td></tr>
-    <tr class="grp" id="cmp-angebote"><td colspan="6">Promos<small>nécessitent toujours des capteurs de promos dans Home Assistant</small></td></tr>
+    <tr class="grp" id="cmp-angebote"><td colspan="6">Promos<small>nécessitent toujours des capteurs de promos dans Home Assistant, p. ex. de SmartOffers</small></td></tr>
     <tr class="key"><td>Voir et rechercher les promos</td><td><b class="yes">✓</b><small>avec SmartDiscounts</small></td><td><b class="yes">✓</b></td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><b class="yes">✓</b></td></tr>
     <tr class="key"><td>Rapprochement avec la liste</td><td><b class="yes">✓</b><small>indication sur l’article</small></td><td><b class="yes">✓</b></td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><b class="yes">✓</b></td></tr>
     <tr class="more"><td>Promo en badge sur l’article</td><td><b class="yes">✓</b></td><td><span class="no">–</span><small>ligne lisible dans la description</small></td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><b class="yes">✓</b></td></tr>
     <tr class="more"><td>Liste de suivi et notifications</td><td><b class="yes">✓</b><small>par utilisateur</small></td><td><b class="yes">✓</b><small>par appareil ou liste de tâches</small></td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><b class="yes">✓</b><small>par utilisateur</small></td></tr>
     <tr class="grp" id="cmp-notizen"><td colspan="6">Notes et sécurité</td></tr>
     <tr class="key"><td>Notes</td><td><b class="yes">✓</b></span></td><td><span class="no">–</span></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td></tr>
-    <tr class="more"><td>Verrouillage de l’app, notes chiffrées</td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td></tr>
+    <tr class="more" data-go="1"><td>Verrouillage de l’app, notes chiffrées</td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td></tr>
     <tr class="more"><td>Sauvegarde</td><td><b class="yes">✓</b><small>avec Home Assistant</small></td><td><span class="no">–</span></td><td><b class="yes">✓</b><small>en fichier</small></td><td><b class="yes">✓</b><small>en fichier</small></td><td><b class="yes">✓</b><small>en fichier ou dans Home Assistant</small></td></tr>
     <tr class="grp" id="cmp-sonstiges"><td colspan="6">Divers</td></tr>
     <tr class="key"><td>Utilisable hors ligne</td><td><b class="yes">✓</b><small>les modifications sont envoyées plus tard</small></td><td><span class="no">–</span></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td></tr>
-    <tr class="more"><td>Widget sur l’écran d’accueil</td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td></tr>
+    <tr class="more" data-go="1"><td>Widget sur l’écran d’accueil</td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td></tr>
     <tr class="more"><td>Commande vocale, automatisations</td><td><b class="yes">✓</b></td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><span class="no">–</span></td><td><span class="no">–</span></td></tr>
     <tr class="key"><td>Prix et licence</td><td>gratuit, MIT</td><td>gratuit, MIT</td><td colspan="3">gratuit, code non public</td></tr>
   </table>
-  <div class="cmp-more"><button type="button" data-cmp-toggle><span class="when-short">Afficher les 20 fonctions ▾</span><span class="when-open">Afficher seulement l’essentiel ▴</span></button></div>
+  <div class="cmp-more"><button type="button" data-cmp-toggle><span class="when-short">Afficher toutes les fonctions ▾</span><span class="when-open">Afficher seulement l’essentiel ▴</span></button></div>
   </div>
 </div>
-<p class="legend" style="max-width:1180px"><span>✓ disponible</span><span>prévu : arrive avec l’app</span><span>– n’existe pas là</span></p>
+<p class="legend" style="max-width:1180px"><span>✓ disponible</span><span>– n’existe pas là</span></p>
 
 <footer>
   SmartLists — listes de courses, tâches et notes avec Home Assistant.<br>
   Ce n’est pas un produit officiel de Home Assistant ni de l’Open Home Foundation.<br>
   <span class="only-hacs">Intégration : <a href="https://github.com/m3m0rex/ha_smartlists">GitHub</a> · <a href="https://github.com/m3m0rex/ha_smartlists/wiki">Wiki</a> · <a href="https://github.com/m3m0rex/ha_smartlists/blob/main/LICENSE">Licence MIT</a></span>
   <span class="only-card">SmartDiscounts : <a href="https://github.com/m3m0rex/ha_smartdiscounts-card">GitHub</a> · MIT</span>
+  <span class="only-offers">SmartOffers: <a href="https://github.com/m3m0rex/ha_smartoffers">GitHub</a> · non officiel, sans lien avec les magasins</span>
   <span class="only-app">App : propriétaire, usage de l'APK officiel à titre privé – voir <a href="../LICENSE.md">licence</a>.</span>
   <div class="legal-links"><a href="../en/legal-notice/">Mentions légales</a>·<a href="../en/privacy/">Confidentialité</a></div>
 </footer>
@@ -1326,7 +1451,7 @@ all_view: list</pre>
   (function () {
     var buttons = document.querySelectorAll(".switch button");
     function show(product, scroll) {
-      if (product !== "app" && product !== "card") product = "hacs";
+      if (product !== "card" && product !== "offers") product = "hacs";  // SmartLists Go vorerst ausgeblendet
       document.body.setAttribute("data-product", product);
       buttons.forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-product") === product)); });
       if (location.hash !== "#" + product && location.hash !== "#download") history.replaceState(null, "", "#" + product);
@@ -1343,7 +1468,7 @@ all_view: list</pre>
       location.href = sel.value + location.hash;
     });
     var h = location.hash.replace("#", "");
-    show(h === "download" ? "app" : h, false);
+    show(h === "download" ? "hacs" : h, false);
   })();
   // Aktuelle Versionen eintragen (eigene Dateien dieser Webseite, kein fremder Dienst)
   (function () {
@@ -1365,11 +1490,11 @@ all_view: list</pre>
       });
     }
     fetch("/downloads/versions.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (v) {
-      ["smartlists", "smartdiscounts"].forEach(function (k) { if (v[k]) { show(k, v[k].version, v[k].url); beta(k, v[k].beta); } });
+      ["smartlists", "smartdiscounts", "smartoffers"].forEach(function (k) { if (v[k]) { show(k, v[k].version, v[k].url); beta(k, v[k].beta); } });
     }).catch(function () {}).then(function () {
       // aktueller Stand direkt von GitHub (die Seite liegt dort ohnehin): neueste stabile Version und eine neuere Beta.
       // Eine Stunde im Browser gemerkt; klappt das nicht, bleibt der Stand aus versions.json stehen.
-      var repos = { smartlists: "m3m0rex/ha_smartlists", smartdiscounts: "m3m0rex/ha_smartdiscounts-card" };
+      var repos = { smartlists: "m3m0rex/ha_smartlists", smartdiscounts: "m3m0rex/ha_smartdiscounts-card", smartoffers: "m3m0rex/ha_smartoffers" };
       Object.keys(repos).forEach(function (k) {
         var key = "ver-" + k, cached = null;
         try { cached = JSON.parse(sessionStorage.getItem(key) || "null"); } catch (e) { /* */ }

@@ -286,6 +286,13 @@
   .sd-demo { max-width: 760px; margin: 0 auto;
     --primary-color: #1565C0; --primary-text-color: var(--ink); --secondary-text-color: var(--muted); --card-background-color: var(--card-bg);
     --secondary-background-color: var(--bg); --divider-color: var(--border); }
+  .sd-view { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 14px; color: var(--muted, inherit); }
+  .sd-view button { font: inherit; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: none; color: inherit; cursor: pointer; }
+  .sd-view button.on { background: var(--primary-color, #1976D2); border-color: transparent; color: #fff; }
+  .sd-demo[hidden], .sd-shot[hidden] { display: none; }
+  .sd-shot .sd-d { display: none; } @media (prefers-color-scheme: dark) { .sd-shot .sd-l { display: none; } .sd-shot .sd-d { display: inline; } }
+  .sd-shot { max-width: 420px; margin: 0 auto; text-align: center; } .sd-shot img { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--border); }
+  .sd-shot figcaption { font-size: 13px; margin-top: 8px; opacity: .8; }
   .sd-slot { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 8px 24px var(--shadow); padding: 6px; }
   @media (prefers-color-scheme: dark) { .sd-demo { --primary-color: #64B5F6; } }
   .gallery.phones { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: start; }
@@ -399,6 +406,41 @@
     header, .final-cta, .thanks { background: linear-gradient(135deg, #12508F 0%, #0A2E63 100%); }
     nav { background: rgba(10, 37, 82, 0.96); }
   }
+
+  body[data-product="offers"] .panel.offers { display: block; }
+  body:not([data-product="offers"]) .only-offers { display: none; }
+  /* SmartOffers als Quelle */
+  .src-card { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 26px; align-items: center; background: var(--card-bg); border: 2px solid var(--link); border-radius: 20px; padding: 26px 28px; box-shadow: 0 10px 30px var(--shadow); }
+  .src-card .tag { display: inline-block; background: var(--link); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; border-radius: 999px; padding: 4px 10px; margin-bottom: 10px; }
+  .src-card h3 { margin: 0 0 8px; font-size: 24px; color: var(--soft-ink); }
+  .src-card p { margin: 0 0 12px; color: var(--ink); font-size: 15.5px; }
+  .src-card .markets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; }
+  .src-card .markets span { background: var(--soft); color: var(--soft-ink); border-radius: 999px; padding: 4px 11px; font-size: 13.5px; font-weight: 700; }
+  .src-card .markets span.plan { opacity: .6; font-weight: 600; }
+  .src-card img { width: 100%; border-radius: 14px; border: 1px solid var(--border); display: block; }
+  .src-card .download-btn { font-size: 15px; padding: 10px 20px; }
+  .alt-src { display: flex; gap: 12px; align-items: center; margin: 14px 4px 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .alt-src .rdot { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--soft); flex: none; font-size: 15px; }
+  .alt-src a { color: var(--link); font-weight: 600; }
+  .alt-src code { font-size: 12.5px; background: var(--soft); border-radius: 5px; padding: 0 5px; }
+  .markets { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; font-size: 15px; }
+  .markets th, .markets td { padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .markets tr:last-child td { border-bottom: 0; }
+  .markets th { background: var(--soft); color: var(--soft-ink); font-size: 13px; text-transform: uppercase; letter-spacing: .6px; }
+  .markets td small { display: block; color: var(--muted); font-size: 13px; }
+  .markets .ok { color: var(--green); font-weight: 700; white-space: nowrap; } .markets .pl { color: var(--muted); white-space: nowrap; }
+  .shots2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; align-items: start; }
+  .shots2 figure { margin: 0; background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+  .shots2 img { width: 100%; height: auto; border-radius: 10px; display: block; }
+  .shots2 figcaption { color: var(--muted); font-size: 13.5px; margin-top: 8px; text-align: center; }
+  .note-box { border: 1px solid var(--border); background: var(--soft); color: var(--soft-ink); border-radius: 14px; padding: 14px 18px; font-size: 14.5px; margin-top: 26px; }
+  @media (max-width: 760px) { .src-card { grid-template-columns: 1fr; } }
+
+  /* SmartLists Go vorerst ausgeblendet: data-go entfernen, um es wieder zu zeigen */
+  [data-go] { display: none !important; }
+  .compare.wide.nogo { min-width: 640px; }
+  .compare.wide.nogo th:nth-child(n+4), .compare.wide.nogo td:nth-child(n+4) { display: none; }
+  .compare.wide.nogo tr.grp td { display: table-cell; }
 </style>
 <style>
   .legal { max-width: 760px; margin: 0 auto; padding: 36px 20px 24px; }
@@ -438,15 +480,15 @@
 <ul><li>IP-Adresse</li><li>Datum und Uhrzeit des Zugriffs</li><li>aufgerufene Seite und zuvor besuchte Seite</li><li>Browser und Betriebssystem</li></ul>
 <p>Ich selbst habe keinen Zugriff auf diese Protokolle und werte sie nicht aus. Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO; das berechtigte Interesse liegt im sicheren und zuverlässigen Betrieb der Webseite.</p>
 <p>Dabei können Daten in die USA übermittelt werden. GitHub ist nach eigenen Angaben nach dem EU-US Data Privacy Framework zertifiziert. Einzelheiten stehen in der <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
-<p>Um die aktuellen Versionsnummern anzuzeigen, fragt die Startseite bei der Schnittstelle von GitHub (api.github.com) nach den veröffentlichten Versionen von SmartLists und SmartDiscounts. Dabei erhält GitHub wie beim Aufruf der Seite deine IP-Adresse; es werden keine weiteren Daten übertragen. Die Antwort merkt sich dein Browser für eine Stunde im Sitzungsspeicher.</p>
+<p>Um die aktuellen Versionsnummern anzuzeigen, fragt die Startseite bei der Schnittstelle von GitHub (api.github.com) nach den veröffentlichten Versionen von SmartLists, SmartDiscounts und SmartOffers. Dabei erhält GitHub wie beim Aufruf der Seite deine IP-Adresse; es werden keine weiteren Daten übertragen. Die Antwort merkt sich dein Browser für eine Stunde im Sitzungsspeicher.</p>
 <h2>3. Speicherung im Browser</h2>
 <p>Die Webseite merkt sich die gewählte Sprache im lokalen Speicher deines Browsers. Dieser Wert bleibt auf deinem Gerät, wird nicht an mich übertragen und lässt sich über die Browser-Einstellungen löschen. Eine Einwilligung ist dafür nicht erforderlich, weil die Speicherung für die gewünschte Funktion nötig ist (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
 <h2>4. Vorführung der Karten</h2>
 <p>Die Karten auf dieser Webseite laufen vollständig in deinem Browser und arbeiten mit Beispieldaten. Es werden keine Eingaben übertragen.</p>
 <h2>5. Links zu anderen Webseiten</h2>
 <p>Diese Webseite verweist unter anderem auf GitHub und auf my.home-assistant.io. Erst wenn du einen solchen Link anklickst, werden Daten an den jeweiligen Anbieter übertragen. Dort gelten dessen Datenschutzbestimmungen.</p>
-<h2>6. SmartLists und SmartDiscounts in Home Assistant</h2>
-<p>Die Integration SmartLists und die Karte SmartDiscounts laufen ausschließlich in deinem eigenen Home Assistant. Ich erhalte davon keine Daten. Das Nachschlagen von Produkten im Internet ist ausgeschaltet, bis du es selbst einschaltest und einen Dienst auswählst.</p>
+<h2>6. SmartLists, SmartDiscounts und SmartOffers in Home Assistant</h2>
+<p>Die Integrationen SmartLists und SmartOffers und die Karte SmartDiscounts laufen ausschließlich in deinem eigenen Home Assistant. Ich erhalte davon keine Daten. SmartOffers fragt die Angebote direkt bei den Händlern ab, die du einrichtest; dabei erhalten diese die IP-Adresse deines Home Assistant. Das Nachschlagen von Produkten im Internet ist ausgeschaltet, bis du es selbst einschaltest und einen Dienst auswählst.</p>
 <p>„Fehler melden“ in SmartLists sendet nichts von selbst. Der Bericht nennt die Version und, wo der Fehler aufgetreten ist – keine Listen, Einträge, Notizen oder Namen von Entitäten, solange du das nicht für diesen einen Bericht ausdrücklich erlaubst. Du kopierst ihn oder öffnest damit GitHub und sendest ihn dort selbst ab; er ist dann öffentlich sichtbar.</p>
 <h2>7. App SmartLists Go</h2>
 <p>Die App speichert Listen, Notizen und Einstellungen auf deinem Gerät. Verbindest du sie mit Home Assistant, tauscht sie Daten nur mit den Adressen aus, die du einträgst. Es gibt kein Konto bei mir, keine Auswertung der Nutzung und keine Werbung.</p>
