@@ -1,8 +1,8 @@
 {
   "smartlists": {
-    "version": "4.3.2",
-    "url": "https://github.com/m3m0rex/ha_smartlists/releases/tag/v4.3.2",
-    "published": "2026-12-25"
+    "version": "4.4.0",
+    "url": "https://github.com/m3m0rex/ha_smartlists/releases/tag/v4.4.0",
+    "published": "2026-12-29"
   },
   "smartdiscounts": {
     "version": "1.5.1",
@@ -14,5 +14,10 @@
     "url": "",
     "published": "",
     "released": false
+  },
+  "smartoffers": {
+    "version": "1.0.0",
+    "url": "https://github.com/m3m0rex/ha_smartoffers/releases/tag/v1.0.0",
+    "published": "2026-12-29"
   }
 }
